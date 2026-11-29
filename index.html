@@ -1151,7 +1151,8 @@ const FOOD_EMOJI={'Rice (cooked)':'🍚','Roti / Chapati':'🫓','Paratha (plain
 'Kabuli Chana Sabzi':'🫘','Hara Matar Sabzi':'🫛','Peela Matar':'🫘','Dal Paratha':'🫓','Matar Paratha':'🫓','Moong Dal Tadka':'🫘',
 'Tamatar Khatta':'🍅','Kadhi Badi':'🫕','Phulawra':'🧆','Pitha':'🍚','Besan Sabzi':'🫓','Aloo Methi':'🥬',
 'Chana Ghugni':'🫘','Aloo Chokha':'🥔','Baigan Chokha':'🍆','Palak Dal':'🫘',
-'Laal Bhaji':'🌿','Palak Saag':'🥬','Sarson Saag':'🥬','Chana Saag':'🌿'};
+'Laal Bhaji':'🌿','Palak Saag':'🥬','Sarson Saag':'🥬','Chana Saag':'🌿',
+'Peanut Butter':'🥜','Peanut Butter Bread':'🥜'};
 function getFoodEmoji(name,cat){return FOOD_EMOJI[name]||CAT_EMOJI[cat]||'🍽️';}
 function getCatCls(cat){const m={Grains:'cg',Lentils:'cl',Dairy:'cd',Meat:'cm',Eggs:'cm',Vegetables:'cv',Fruit:'cv',Nuts:'cs',Snacks:'cs',Drinks:'cn',Sweets:'ck',Indian:'ci','Indian Chinese':'cn','Instant & Ready':'cn','Street Food':'cs',Fasting:'cf',Recipes:'ci'};return m[cat]||'cg';}
 function foodTile(name,cat){return`<div class="fet ${getCatCls(cat)}">${getFoodEmoji(name,cat)}</div>`;}
@@ -1507,6 +1508,8 @@ const FOODS=[
   // Condiments / chutneys
   {name:'Mint Chutney',cat:'Indian',unit:'1 tbsp (20g)',cal:15,p:0.5,c:2,f:0.5,s:0.5},
   {name:'Tomato Ketchup',cat:'Indian',unit:'1 tbsp (15g)',cal:20,p:0.3,c:5,f:0,s:1},
+  {name:'Peanut Butter',cat:'Snacks',unit:'1 tbsp (16g)',cal:95,p:4,c:3,f:8,s:1},
+  {name:'Peanut Butter Bread',cat:'Snacks',unit:'1 slice bread + 1 tbsp PB (46g)',cal:165,p:6.5,c:16,f:8.8,s:2.5},
   // Home-style sabzis
   {name:'Parwal Aloo',cat:'Vegetables',unit:'1 katori (120g)',cal:100,p:3,c:14,f:4,s:1},
   {name:'Patta Gobhi Aloo',cat:'Vegetables',unit:'1 katori (120g)',cal:95,p:2.5,c:13,f:4,s:1},
