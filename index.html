@@ -2433,6 +2433,7 @@ function saveReminders(){
     const id={water_notif:'waterNotifToggle',walk_notif:'walkNotifToggle',stretch_notif:'stretchNotifToggle',exercise_notif:'exerciseNotifToggle',sleep_notif:'sleepNotifToggle',morning_notif:'morningNotifToggle'}[k];
     localStorage.setItem(pk(k),document.getElementById(id).checked?'1':'0');
   });
+  scheduleTimedNotifs();
 }
 function loadReminders(){
   const r=JSON.parse(localStorage.getItem(pk('reminders'))||'{}');
@@ -2454,7 +2455,7 @@ function toggleNotifications(){
   const on=document.getElementById('notifToggle').checked;
   if(on){
     Notification.requestPermission().then(p=>{
-      if(p==='granted'){localStorage.setItem(pk('notif'),'1');document.getElementById('notifStatus').textContent='Notifications enabled ✓';}
+      if(p==='granted'){localStorage.setItem(pk('notif'),'1');document.getElementById('notifStatus').textContent='Notifications enabled ✓';scheduleTimedNotifs();}
       else{document.getElementById('notifToggle').checked=false;document.getElementById('notifStatus').textContent='Permission denied. Enable in browser settings.';}
     });
   }else{localStorage.setItem(pk('notif'),'0');document.getElementById('notifStatus').textContent='Notifications disabled';}
@@ -3043,8 +3044,9 @@ function init(){
   }
   // IF timer update interval
   setInterval(()=>{const f=getFasting();if(f.enabled&&f.type==='if16')updateIFTimer();},60000);
-  // Start meal reminder checker
+  // Start meal reminder checker + schedule OS-level timed notifs
   startReminderChecker();
+  scheduleTimedNotifs();
 }
 init();
 
@@ -3100,6 +3102,43 @@ function showNotif(title,body){
   }else{
     new Notification(title,opts);
   }
+}
+
+// Schedule OS-level timed notifications via Notification Triggers API (Chrome/Android PWA).
+// These fire even when the app is closed — no background JS needed.
+async function scheduleTimedNotifs(){
+  if(!('serviceWorker' in navigator))return;
+  if(localStorage.getItem(pk('notif'))!=='1')return;
+  if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+  if(!('TimestampTrigger' in window))return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const existing=await reg.getNotifications({includeTriggered:true});
+    existing.forEach(n=>{if(n.tag&&n.tag.startsWith('sched-'))n.close();});
+    const r=JSON.parse(localStorage.getItem(pk('reminders'))||'{}');
+    function nextFire(hhmm){
+      const[h,m]=hhmm.split(':').map(Number);
+      const d=new Date();d.setSeconds(0,0);d.setHours(h,m);
+      if(d<=new Date())d.setDate(d.getDate()+1);
+      return d.getTime();
+    }
+    const jobs=[
+      ['sched-bf','🌅 Breakfast time!','Log your breakfast to stay on track.',r.bf||'08:00'],
+      ['sched-lu','☀️ Lunch time!','Time to log your lunch.',r.lu||'13:00'],
+      ['sched-dn','🌙 Dinner time!','Log your dinner for the day.',r.dn||'20:00'],
+    ];
+    if(localStorage.getItem(pk('morning_notif'))==='1'){
+      const idx=Math.floor((new Date().getDate()+new Date().getMonth())%_morningMsgs.length);
+      jobs.push(['sched-mo','🌞 Good morning!',_morningMsgs[idx],r.mo||'06:30']);
+    }
+    if(r.ex&&localStorage.getItem(pk('exercise_notif'))==='1')
+      jobs.push(['sched-ex','🏃 Exercise time!','Time for your workout! Even 20 min makes a big difference.',r.ex]);
+    if(r.sl&&localStorage.getItem(pk('sleep_notif'))==='1')
+      jobs.push(['sched-sl','🌛 Wind down time','Time to put the phone away and prepare for sleep. Aim for 7–8 hours!',r.sl]);
+    for(const[tag,title,body,hhmm]of jobs){
+      await reg.showNotification(title,{body,tag,icon:'./icon.svg',badge:'./icon.svg',vibrate:[200,100,200],showTrigger:new TimestampTrigger(nextFire(hhmm))});
+    }
+  }catch(e){}
 }
 
 function startReminderChecker(){
@@ -3182,9 +3221,10 @@ function checkReminders(){
     tasks.push({time:r.ex,title:'🏃 Exercise time!',body:'Time for your workout! Even 20 min makes a big difference.'});
   if(r.sl&&localStorage.getItem(pk('sleep_notif'))==='1')
     tasks.push({time:r.sl,title:'🌛 Wind down time',body:'Time to put the phone away and prepare for sleep. Aim for 7–8 hours!'});
-  if(r.mo&&localStorage.getItem(pk('morning_notif'))==='1'){
+  if(localStorage.getItem(pk('morning_notif'))==='1'){
+    const moTime=r.mo||'06:30';
     const idx=Math.floor((new Date().getDate()+new Date().getMonth())%_morningMsgs.length);
-    tasks.push({time:r.mo,title:'🌞 Good morning!',body:_morningMsgs[idx]});
+    tasks.push({time:moTime,title:'🌞 Good morning!',body:_morningMsgs[idx]});
   }
   const fireKey=today()+':'+hhmm;
   tasks.forEach(m=>{
