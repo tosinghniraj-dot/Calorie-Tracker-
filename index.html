@@ -1152,7 +1152,8 @@ const FOOD_EMOJI={'Rice (cooked)':'🍚','Roti / Chapati':'🫓','Paratha (plain
 'Tamatar Khatta':'🍅','Kadhi Badi':'🫕','Phulawra':'🧆','Pitha':'🍚','Besan Sabzi':'🫓','Aloo Methi':'🥬',
 'Chana Ghugni':'🫘','Aloo Chokha':'🥔','Baigan Chokha':'🍆','Palak Dal':'🫘',
 'Laal Bhaji':'🌿','Palak Saag':'🥬','Sarson Saag':'🥬','Chana Saag':'🌿',
-'Peanut Butter':'🥜','Peanut Butter Bread':'🥜'};
+'Peanut Butter':'🥜','Peanut Butter Bread':'🥜',
+'Moong Chilla':'🥞','Paneer Tikka':'🍢','Hara Bhara Kabab':'🟢','Veg Manchurian (dry)':'🍢','Chilli Paneer (dry)':'🫑','Gobhi Manchurian (dry)':'🥦','Veg Hakka Noodles':'🍜','Corn Chaat':'🌽','Mini Dosa':'🫓','Fruit Chaat':'🍎','Party Buffet Plate (Veg)':'🍽️'};
 function getFoodEmoji(name,cat){return FOOD_EMOJI[name]||CAT_EMOJI[cat]||'🍽️';}
 function getCatCls(cat){const m={Grains:'cg',Lentils:'cl',Dairy:'cd',Meat:'cm',Eggs:'cm',Vegetables:'cv',Fruit:'cv',Nuts:'cs',Snacks:'cs',Drinks:'cn',Sweets:'ck',Indian:'ci','Indian Chinese':'cn','Instant & Ready':'cn','Street Food':'cs',Fasting:'cf',Recipes:'ci'};return m[cat]||'cg';}
 function foodTile(name,cat){return`<div class="fet ${getCatCls(cat)}">${getFoodEmoji(name,cat)}</div>`;}
@@ -1510,6 +1511,18 @@ const FOODS=[
   {name:'Tomato Ketchup',cat:'Indian',unit:'1 tbsp (15g)',cal:20,p:0.3,c:5,f:0,s:1},
   {name:'Peanut Butter',cat:'Snacks',unit:'1 tbsp (16g)',cal:95,p:4,c:3,f:8,s:1},
   {name:'Peanut Butter Bread',cat:'Snacks',unit:'1 slice bread + 1 tbsp PB (46g)',cal:165,p:6.5,c:16,f:8.8,s:2.5},
+  // Party / function food (veg)
+  {name:'Moong Chilla',cat:'Snacks',unit:'1 piece (60g)',cal:120,p:5,c:14,f:5,s:0.5},
+  {name:'Paneer Tikka',cat:'Snacks',unit:'2 pieces (60g)',cal:160,p:9,c:5,f:11,s:1},
+  {name:'Hara Bhara Kabab',cat:'Snacks',unit:'1 piece (50g)',cal:100,p:3,c:12,f:4.5,s:1},
+  {name:'Veg Manchurian (dry)',cat:'Indian Chinese',unit:'5 balls (100g)',cal:180,p:5,c:22,f:8,s:2},
+  {name:'Chilli Paneer (dry)',cat:'Indian Chinese',unit:'1 katori (100g)',cal:200,p:10,c:12,f:13,s:2},
+  {name:'Gobhi Manchurian (dry)',cat:'Indian Chinese',unit:'1 katori (100g)',cal:165,p:4,c:20,f:7,s:2},
+  {name:'Veg Hakka Noodles',cat:'Indian Chinese',unit:'1 plate (200g)',cal:280,p:6,c:40,f:9,s:3},
+  {name:'Corn Chaat',cat:'Street Food',unit:'1 katori (100g)',cal:160,p:3,c:28,f:4,s:3},
+  {name:'Mini Dosa',cat:'Indian',unit:'2 pieces with chutney (80g)',cal:140,p:3.5,c:21,f:4,s:0.5},
+  {name:'Fruit Chaat',cat:'Street Food',unit:'1 katori (150g)',cal:120,p:1.5,c:28,f:0.5,s:5},
+  {name:'Party Buffet Plate (Veg)',cat:'Miscellaneous',unit:'1 plate at function',cal:650,p:16,c:90,f:24,s:14},
   // Home-style sabzis
   {name:'Parwal Aloo',cat:'Vegetables',unit:'1 katori (120g)',cal:100,p:3,c:14,f:4,s:1},
   {name:'Patta Gobhi Aloo',cat:'Vegetables',unit:'1 katori (120g)',cal:95,p:2.5,c:13,f:4,s:1},
@@ -1620,6 +1633,8 @@ const PRESET_COMBOS=[
   {id:'d13',name:'Poha + Chai (light dinner)',meal:'dinner',items:[{name:'Poha',cal:300,p:5,c:62,f:3,s:1},{name:'Masala Chai',cal:45,p:1.5,c:7,f:1.5,s:5}]},
   {id:'d14',name:'Roti + Aloo Gobi',meal:'dinner',items:[{name:'Roti (2 pcs)',cal:200,p:6,c:40,f:2.5,s:0.4},{name:'Aloo Gobi',cal:160,p:3,c:20,f:7,s:2}]},
   {id:'d15',name:'Tomato Soup + Salad + Toast',meal:'dinner',items:[{name:'Tomato Soup',cal:100,p:2.5,c:16,f:3,s:4},{name:'Salad',cal:40,p:1.5,c:7,f:0.5,s:3},{name:'Brown Bread Toast',cal:130,p:5,c:23,f:2,s:1}]},
+  {id:'l16',name:'Party Buffet (Veg)',meal:'lunch',items:[{name:'Samosa (1 pc)',cal:100,p:2,c:13,f:4.5,s:0.5},{name:'Paneer Tikka (2 pcs)',cal:160,p:9,c:5,f:11,s:1},{name:'Papdi Chaat (small)',cal:125,p:3,c:19,f:4,s:3},{name:'Pani Puri (3 pcs)',cal:90,p:1.5,c:15,f:2.5,s:1.5},{name:'Paneer Butter Masala (small)',cal:120,p:5,c:4,f:9,s:2},{name:'Naan',cal:140,p:4,c:26,f:3,s:0.5},{name:'Gulab Jamun (1 pc)',cal:75,p:1.5,c:13,f:2.5,s:10},{name:'Kheer (small)',cal:110,p:2.5,c:19,f:3,s:14}]},
+  {id:'d16',name:'Party Buffet (Veg)',meal:'dinner',items:[{name:'Spring Roll (1 pc)',cal:110,p:2.5,c:14,f:5,s:1.5},{name:'Hara Bhara Kabab (1 pc)',cal:100,p:3,c:12,f:4.5,s:1},{name:'Corn Chaat (small)',cal:80,p:1.5,c:14,f:2,s:1.5},{name:'Dahi Puri (3 pcs)',cal:110,p:3,c:16,f:3.5,s:4},{name:'Moong Chilla (1 pc)',cal:120,p:5,c:14,f:5,s:0.5},{name:'Paneer / Veg main + Roti',cal:280,p:11,c:38,f:9,s:3},{name:'Jalebi (1 pc)',cal:54,p:0.6,c:12,f:0.5,s:9},{name:'Rasgulla (1 pc)',cal:106,p:3.5,c:21,f:1.5,s:18}]},
 ];
 
 // ── State ─────────────────────────────────────────────────────────────────────
