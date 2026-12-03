@@ -2449,6 +2449,7 @@ function saveReminders(){
     localStorage.setItem(pk(k),document.getElementById(id).checked?'1':'0');
   });
   scheduleTimedNotifs();
+  syncSettingsToCache();
 }
 function loadReminders(){
   const r=JSON.parse(localStorage.getItem(pk('reminders'))||'{}');
@@ -2470,7 +2471,7 @@ function toggleNotifications(){
   const on=document.getElementById('notifToggle').checked;
   if(on){
     Notification.requestPermission().then(p=>{
-      if(p==='granted'){localStorage.setItem(pk('notif'),'1');document.getElementById('notifStatus').textContent='Notifications enabled ✓';scheduleTimedNotifs();}
+      if(p==='granted'){localStorage.setItem(pk('notif'),'1');document.getElementById('notifStatus').textContent='Notifications enabled ✓';syncSettingsToCache();scheduleTimedNotifs();registerPeriodicSync();}
       else{document.getElementById('notifToggle').checked=false;document.getElementById('notifStatus').textContent='Permission denied. Enable in browser settings.';}
     });
   }else{localStorage.setItem(pk('notif'),'0');document.getElementById('notifStatus').textContent='Notifications disabled';}
@@ -3059,9 +3060,20 @@ function init(){
   }
   // IF timer update interval
   setInterval(()=>{const f=getFasting();if(f.enabled&&f.type==='if16')updateIFTimer();},60000);
-  // Start meal reminder checker + schedule OS-level timed notifs
+  // Start meal reminder checker + background notification systems
   startReminderChecker();
   scheduleTimedNotifs();
+  syncSettingsToCache();
+  registerPeriodicSync();
+  // Run all checks when user opens/returns to app (page becomes visible)
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'){
+      checkReminders();
+      checkWaterReminder();
+      checkWalkReminder();
+      checkStretchReminder();
+    }
+  });
 }
 init();
 
@@ -3106,7 +3118,8 @@ function handleRestore(input){
 }
 
 // ── Feature 2: Reminders & Habits ────────────────────────────────────────────
-let _remindersFired={};
+function _rfFired(key){return localStorage.getItem(pk('rf_'+key))===today();}
+function _rfMark(key){localStorage.setItem(pk('rf_'+key),today());}
 
 // Use SW showNotification when available so it works in background on mobile
 function showNotif(title,body){
@@ -3117,6 +3130,33 @@ function showNotif(title,body){
   }else{
     new Notification(title,opts);
   }
+}
+
+// Sync reminder settings to Cache API so service worker can read them for PBS
+async function syncSettingsToCache(){
+  if(!('caches' in window))return;
+  try{
+    const r=JSON.parse(localStorage.getItem(pk('reminders'))||'{}');
+    const s={
+      notif:localStorage.getItem(pk('notif'))==='1',
+      morning:localStorage.getItem(pk('morning_notif'))==='1',
+      exercise:localStorage.getItem(pk('exercise_notif'))==='1',
+      sleep:localStorage.getItem(pk('sleep_notif'))==='1',
+      bf:r.bf||'08:00',lu:r.lu||'13:00',dn:r.dn||'20:00',
+      mo:r.mo||'06:30',ex:r.ex||'',sl:r.sl||''
+    };
+    const c=await caches.open('ct-settings');
+    await c.put('/sw-settings',new Response(JSON.stringify(s),{headers:{'Content-Type':'application/json'}}));
+  }catch(e){}
+}
+
+async function registerPeriodicSync(){
+  if(!('serviceWorker' in navigator))return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    if(!('periodicSync' in reg))return;
+    await reg.periodicSync.register('check-reminders',{minInterval:60*60*1000});
+  }catch(e){}
 }
 
 // Schedule OS-level timed notifications via Notification Triggers API (Chrome/Android PWA).
@@ -3241,10 +3281,13 @@ function checkReminders(){
     const idx=Math.floor((new Date().getDate()+new Date().getMonth())%_morningMsgs.length);
     tasks.push({time:moTime,title:'🌞 Good morning!',body:_morningMsgs[idx]});
   }
-  const fireKey=today()+':'+hhmm;
+  const nowMins=new Date().getHours()*60+new Date().getMinutes();
   tasks.forEach(m=>{
-    if(m.time===hhmm&&!_remindersFired[fireKey+m.time]){
-      _remindersFired[fireKey+m.time]=1;
+    if(!m.time)return;
+    const[th,tm]=m.time.split(':').map(Number);
+    const diff=nowMins-(th*60+tm);
+    if(diff>=0&&diff<=2&&!_rfFired(m.time)){
+      _rfMark(m.time);
       showNotif(m.title,m.body);
     }
   });
