@@ -17,6 +17,21 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
 :root{--bg:#0b0e17;--card:#161d2e;--accent:#4ade80;--accent2:#fbbf24;--text:#e8ecf4;--muted:#6b7592;--danger:#e05c5c;--border:#252d42;--c-bf:#ff9f43;--c-lu:#26de81;--c-dn:#a29bfe;--c-ex:#fd79a8;--cal-a:#ff6348;--cal-b:#ff9f43;--protein:#4ade80;--carbs:#fbbf24;--fat:#60a5fa;--water:#38bdf8;--sugar:#f472b6;--input-bg:#0e1223;--nav-h:60px;}
+/* ── Theme transitions ── */
+body,html{transition:background-color .35s;}
+.card,.meal-sec,.drawer,.bottom-nav{transition:background-color .35s,border-color .35s;}
+/* ── Theme selector tiles ── */
+.theme-row{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.theme-row::-webkit-scrollbar{display:none;}
+.tt{flex:0 0 68px;border-radius:12px;overflow:hidden;border:2px solid var(--border);cursor:pointer;transition:border-color .2s,transform .1s;position:relative;}
+.tt:active{transform:scale(.92);}
+.tt.sel{border-color:var(--accent);}
+.tt-prev{height:48px;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;overflow:hidden;}
+.tt-bar{position:absolute;bottom:0;left:0;right:0;height:4px;}
+.tt-label{font-size:10px;font-weight:700;text-align:center;padding:5px 2px 6px;letter-spacing:.02em;}
+.tt.sel .tt-label{color:var(--accent);}
+.tt-tick{position:absolute;top:3px;right:4px;width:13px;height:13px;border-radius:50%;background:var(--accent);color:#0b0e17;font-size:9px;font-weight:900;display:none;align-items:center;justify-content:center;line-height:1;}
+.tt.sel .tt-tick{display:flex;}
 *{box-sizing:border-box;}
 body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(var(--nav-h)+16px);}
 .app-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;max-width:480px;margin:0 auto;}
@@ -836,6 +851,11 @@ input[type=time]{color-scheme:dark;}
 <!-- SETTINGS TAB -->
 <div id="tab-settings" class="tab-pane">
 <div class="app">
+  <div class="card">
+    <div class="card-title">🎨 App Theme</div>
+    <div class="theme-row" id="themeRow"></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:2px;">Tap a theme to change the look &amp; feel of the app</div>
+  </div>
   <div class="card">
     <div class="card-title">Daily Goals</div>
     <div class="goals-grid">
@@ -1710,6 +1730,7 @@ function switchMainTab(t){
   if(t==='history')renderHistory();
   if(t==='body'){renderWeightChart();renderBodyLogs();}
   if(t==='meals')renderCombos();
+  if(t==='settings')renderThemeRow();
 }
 function switchBodySub(s){
   const ids=['weight','water','exercise','sugar','bp','fat','medrecords'];
@@ -3035,6 +3056,101 @@ document.getElementById('resetDayBtn').onclick=()=>{
   renderMeals();renderTotals();toast("Today's log cleared");
 };
 
+// ── Theme System ──────────────────────────────────────────────────────────────
+const THEME_VARS=['--bg','--card','--border','--muted','--input-bg','--accent','--accent2'];
+const THEMES={
+  'default':{
+    label:'Default',bg:'#0b0e17',accent:'#4ade80',
+    emoji:['✨','⭐'],
+    vars:{},wm:null
+  },
+  'fresh-plate':{
+    label:'Fresh Plate',bg:'#060f09',accent:'#22c55e',
+    emoji:['🥦','🍎'],
+    vars:{'--bg':'#060f09','--card':'#0d1d13','--border':'#172e1f','--muted':'#5a7a68','--input-bg':'#040906','--accent':'#22c55e','--accent2':'#86efac'},
+    wm:[
+      {e:'🥦',x:15,y:48,s:36,o:.07},{e:'🍎',x:120,y:28,s:28,o:.06},
+      {e:'🥕',x:208,y:58,s:32,o:.07},{e:'🌽',x:48,y:158,s:34,o:.06},
+      {e:'🥝',x:162,y:142,s:26,o:.07},{e:'🫐',x:238,y:168,s:28,o:.06},
+      {e:'🍋',x:88,y:232,s:30,o:.07},{e:'🥑',x:198,y:222,s:30,o:.06}
+    ]
+  },
+  'active-life':{
+    label:'Active Life',bg:'#0f0804',accent:'#f97316',
+    emoji:['🏃','💪'],
+    vars:{'--bg':'#0f0804','--card':'#1c1208','--border':'#2e1a08','--muted':'#7a5a3a','--input-bg':'#0a0602','--accent':'#f97316','--accent2':'#fdba74'},
+    wm:[
+      {e:'🏃',x:10,y:48,s:38,o:.07},{e:'💪',x:138,y:22,s:30,o:.07},
+      {e:'🏋️',x:218,y:58,s:32,o:.06},{e:'🧘',x:38,y:160,s:36,o:.07},
+      {e:'🚴',x:155,y:148,s:34,o:.06},{e:'⚡',x:242,y:178,s:28,o:.08},
+      {e:'🎯',x:98,y:238,s:28,o:.07},{e:'🤸',x:200,y:230,s:30,o:.06}
+    ]
+  },
+  'sunrise-walk':{
+    label:'Sunrise',bg:'#0a0901',accent:'#d4a017',
+    emoji:['☀️','🌳'],
+    vars:{'--bg':'#0a0901','--card':'#171200','--border':'#2a2200','--muted':'#7a6a30','--input-bg':'#070500','--accent':'#d4a017','--accent2':'#fde047'},
+    wm:[
+      {e:'🌳',x:8,y:46,s:40,o:.07},{e:'☀️',x:198,y:18,s:34,o:.07},
+      {e:'🍃',x:108,y:72,s:26,o:.06},{e:'🌿',x:238,y:82,s:28,o:.07},
+      {e:'🚶',x:28,y:168,s:36,o:.07},{e:'🌸',x:142,y:158,s:28,o:.06},
+      {e:'🦋',x:218,y:172,s:28,o:.07},{e:'🌾',x:78,y:238,s:32,o:.06}
+    ]
+  },
+  'ocean-calm':{
+    label:'Ocean',bg:'#010810',accent:'#38bdf8',
+    emoji:['🌊','💧'],
+    vars:{'--bg':'#010810','--card':'#061525','--border':'#0a2340','--muted':'#3a6a8a','--input-bg':'#010610','--accent':'#38bdf8','--accent2':'#7dd3fc'},
+    wm:[
+      {e:'🌊',x:5,y:42,s:38,o:.08},{e:'💧',x:158,y:22,s:28,o:.07},
+      {e:'🐟',x:208,y:66,s:30,o:.06},{e:'🌿',x:58,y:102,s:28,o:.07},
+      {e:'🌊',x:8,y:188,s:36,o:.07},{e:'🫧',x:138,y:162,s:28,o:.06},
+      {e:'🐚',x:218,y:188,s:30,o:.07},{e:'🌊',x:68,y:242,s:34,o:.07}
+    ]
+  }
+};
+
+function _buildWmSVG(items){
+  if(!items||!items.length)return null;
+  const inner=items.map(it=>`<text x="${it.x}" y="${it.y}" font-size="${it.s}" opacity="${it.o}" font-family="system-ui,sans-serif">${it.e}</text>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">${inner}</svg>`;
+}
+
+function applyTheme(id){
+  const theme=THEMES[id]||THEMES['default'];
+  const root=document.documentElement;
+  THEME_VARS.forEach(v=>root.style.removeProperty(v));
+  Object.entries(theme.vars||{}).forEach(([k,v])=>root.style.setProperty(k,v));
+  const svg=_buildWmSVG(theme.wm);
+  if(svg){
+    document.body.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    document.body.style.backgroundSize='260px 260px';
+    document.body.style.backgroundRepeat='repeat';
+  }else{
+    document.body.style.backgroundImage='';
+    document.body.style.backgroundSize='';
+    document.body.style.backgroundRepeat='';
+  }
+  localStorage.setItem(pk('theme'),id);
+  renderThemeRow();
+}
+
+function renderThemeRow(){
+  const el=document.getElementById('themeRow');if(!el)return;
+  const cur=localStorage.getItem(pk('theme'))||'default';
+  el.innerHTML=Object.entries(THEMES).map(([id,th])=>{
+    const sel=id===cur?'sel':'';
+    return `<div class="tt ${sel}" onclick="applyTheme('${id}')">
+      <div class="tt-prev" style="background:${th.bg};">
+        <span style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));line-height:1;">${th.emoji.join(' ')}</span>
+        <div class="tt-bar" style="background:${th.accent};"></div>
+      </div>
+      <div class="tt-tick">✓</div>
+      <div class="tt-label" style="background:${th.bg}22;color:${id===cur?th.accent:'var(--muted)'};">${th.label}</div>
+    </div>`;
+  }).join('');
+}
+
 // ── Init ──────────────────────────────────────────────────────────────────────
 function init(){
   // Auto-detect combo category by time
@@ -3043,6 +3159,7 @@ function init(){
   else if(h>=17)comboCat='dinner';
   else comboCat='breakfast';
   setComboCat(comboCat);
+  applyTheme(localStorage.getItem(pk('theme'))||'default');
   loadGoals();loadReminders();renderProfiles();renderDay();renderRecent();updateProfilePill();
   // Set default date fields
   const t=today();
