@@ -280,6 +280,19 @@ input[type=time]{color-scheme:dark;}
     </button>
   </div>
 
+  <!-- Copy from yesterday banner -->
+  <div id="copyYesterdayBanner" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:none;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:22px;flex-shrink:0;">📋</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:700;">Copy from yesterday?</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px;">Yesterday's meals can be added to today</div>
+      </div>
+      <button class="btn-sm" onclick="copyAllFromYesterday()" style="flex-shrink:0;padding:7px 12px;">Copy All</button>
+      <button onclick="document.getElementById('copyYesterdayBanner').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:0 0 0 2px;line-height:1;flex-shrink:0;">×</button>
+    </div>
+  </div>
+
   <!-- Fasting Banner -->
   <div class="fasting-banner" id="fastingBanner">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;">
@@ -383,6 +396,7 @@ input[type=time]{color-scheme:dark;}
         <span class="meal-icon">🌅</span>
         <span class="meal-title">Breakfast</span>
         <span class="meal-kcal" id="kcal-breakfast">0 kcal</span>
+        <button onclick="copyMealFromPrev('breakfast')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
         <button class="add-btn" onclick="openAdd('breakfast')">+ Add</button>
       </div>
       <div class="meal-items" id="items-breakfast"><div class="m-empty">Nothing added yet</div></div>
@@ -392,6 +406,7 @@ input[type=time]{color-scheme:dark;}
         <span class="meal-icon">☀️</span>
         <span class="meal-title">Lunch</span>
         <span class="meal-kcal" id="kcal-lunch">0 kcal</span>
+        <button onclick="copyMealFromPrev('lunch')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
         <button class="add-btn" onclick="openAdd('lunch')">+ Add</button>
       </div>
       <div class="meal-items" id="items-lunch"><div class="m-empty">Nothing added yet</div></div>
@@ -401,6 +416,7 @@ input[type=time]{color-scheme:dark;}
         <span class="meal-icon">🌙</span>
         <span class="meal-title">Dinner</span>
         <span class="meal-kcal" id="kcal-dinner">0 kcal</span>
+        <button onclick="copyMealFromPrev('dinner')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
         <button class="add-btn" onclick="openAdd('dinner')">+ Add</button>
       </div>
       <div class="meal-items" id="items-dinner"><div class="m-empty">Nothing added yet</div></div>
@@ -410,6 +426,7 @@ input[type=time]{color-scheme:dark;}
         <span class="meal-icon">🍵</span>
         <span class="meal-title">Snacks / Tea / Extra</span>
         <span class="meal-kcal" id="kcal-extra">0 kcal</span>
+        <button onclick="copyMealFromPrev('extra')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
         <button class="add-btn" onclick="openAdd('extra')">+ Add</button>
       </div>
       <div class="meal-items" id="items-extra"><div class="m-empty">Nothing added yet</div></div>
@@ -1788,6 +1805,7 @@ function renderDay(){
   document.getElementById('nextDay').disabled=currentDate>=t;
   renderFullDayModeUI();renderMeals();renderTotals();renderWaterSmall();renderFastingBanner();
   renderSuggestions();renderCalBalance();renderStreaks();renderWeeklyChart();
+  renderCopyYesterdayBanner();
 }
 function fmt(d){const o=new Date(d+'T00:00:00');return o.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
 
@@ -3983,6 +4001,69 @@ function renderStreaks(){
     </div>`;
   }).join('');
   el.innerHTML=html+rows;
+}
+
+// ── Copy Meal from Previous Day ───────────────────────────────────────────────
+function renderCopyYesterdayBanner(){
+  const banner=document.getElementById('copyYesterdayBanner');if(!banner)return;
+  if(currentDate!==today()){banner.style.display='none';return;}
+  const tData=getDayData(currentDate);
+  const hasToday=['breakfast','lunch','dinner','extra','fullday'].some(m=>(tData[m]||[]).length>0);
+  if(hasToday){banner.style.display='none';return;}
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  const yd=yest.toISOString().slice(0,10);
+  const yData=getDayData(yd);
+  const hasYest=['breakfast','lunch','dinner','extra'].some(m=>(yData[m]||[]).length>0);
+  banner.style.display=hasYest?'':'none';
+}
+
+function copyMealFromPrev(meal){
+  if(currentDate!==today()){showCopyToast("Can only copy to today's log");return;}
+  let found=null;
+  for(let i=1;i<=7;i++){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const items=getDayData(ds)[meal]||[];
+    if(items.length>0){found={ds,items};break;}
+  }
+  if(!found){showCopyToast('No recent '+meal+' found (last 7 days)');return;}
+  const data=getDayData(currentDate);
+  found.items.forEach(item=>data[meal].push(Object.assign({},item)));
+  saveDayData(currentDate,data);
+  renderMeals();renderTotals();renderWeeklyChart();
+  const ago=new Date(found.ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  showCopyToast('📋 Copied '+found.items.length+' item'+(found.items.length>1?'s':'')+' from '+ago);
+  renderCopyYesterdayBanner();
+}
+
+function copyAllFromYesterday(){
+  if(currentDate!==today())return;
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  const yd=yest.toISOString().slice(0,10);
+  const yData=getDayData(yd);
+  const tData=getDayData(currentDate);
+  let count=0;
+  ['breakfast','lunch','dinner','extra'].forEach(m=>{
+    (yData[m]||[]).forEach(item=>{tData[m].push(Object.assign({},item));count++;});
+  });
+  if(!count){showCopyToast('Nothing logged yesterday');return;}
+  saveDayData(currentDate,tData);
+  renderDay();
+  showCopyToast('📋 Copied '+count+' item'+(count>1?'s':'')+' from yesterday');
+}
+
+let _copyToastTimer=null;
+function showCopyToast(msg){
+  let el=document.getElementById('copyToast');
+  if(!el){
+    el=document.createElement('div');el.id='copyToast';
+    el.style.cssText='position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;color:var(--text);z-index:500;opacity:0;transition:opacity .22s,transform .22s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.45);max-width:88vw;text-align:center;pointer-events:none;';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg;
+  el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';
+  if(_copyToastTimer)clearTimeout(_copyToastTimer);
+  _copyToastTimer=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(16px)';},2600);
 }
 
 // ── Weekly Progress Chart ─────────────────────────────────────────────────────
