@@ -1,4 +1,4 @@
-const CACHE = 'calorie-tracker-v46';
+const CACHE = 'calorie-tracker-v47';
 const ASSETS = ['./','./index.html','./manifest.json','./icon.svg'];
 
 self.addEventListener('install', e => {

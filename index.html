@@ -284,9 +284,22 @@ input[type=time]{color-scheme:dark;}
 .kex{background:rgba(253,121,168,.14);color:#fd79a8;}
 /* Remove thick left border on meal cards — bubble icons carry color */
 .meal-sec.bf,.meal-sec.lu,.meal-sec.dn,.meal-sec.ex{border-left-width:0;}
+/* ── Photo Theme Canvas Background ──────────────────────────────────── */
+#themeBg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;filter:blur(32px) saturate(1.5) brightness(1.05);transform:scale(1.12);transform-origin:center;display:none;}
+/* ── Glass Mode (active on photo themes) ─────────────────────────────── */
+body.glass-mode{background:transparent!important;background-image:none!important;}
+body.glass-mode .card,
+body.glass-mode .meal-sec,
+body.glass-mode .day-nav{background:rgba(0,0,0,0.58)!important;border-color:rgba(255,255,255,0.08)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+body.glass-mode .bottom-nav{background:rgba(0,0,0,0.65)!important;border-top-color:rgba(255,255,255,0.07)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+body.glass-mode .drawer{background:rgba(14,16,28,0.88)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
+body.glass-mode .app-header{background:rgba(0,0,0,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+body.glass-mode #quickModeBtns button{background:rgba(0,0,0,0.42)!important;border-color:rgba(255,255,255,0.1)!important;}
+body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
 </style>
 </head>
 <body>
+<canvas id="themeBg" aria-hidden="true"></canvas>
 
 <div class="app-header">
   <div>
@@ -3267,6 +3280,30 @@ const THEMES={
       {e:'🌊',x:8,y:188,s:36,o:.07},{e:'🫧',x:138,y:162,s:28,o:.06},
       {e:'🐚',x:218,y:188,s:30,o:.07},{e:'🌊',x:68,y:242,s:34,o:.07}
     ]
+  },
+  'photo-sunrise':{
+    label:'Sunrise',bg:'#0a0300',accent:'#ff9f43',photo:'sunrise',
+    emoji:['🌅','☀️'],
+    vars:{'--bg':'#0a0300','--card':'#1a0800','--border':'rgba(255,100,30,0.15)','--muted':'#8a6050','--input-bg':'#070200','--accent':'#ff9f43','--accent2':'#ffd080','--cal-a':'#ff6348','--cal-b':'#ff9f43'},
+    wm:null
+  },
+  'photo-forest':{
+    label:'Forest',bg:'#010801',accent:'#26de81',photo:'forest',
+    emoji:['🌲','🌿'],
+    vars:{'--bg':'#010801','--card':'#011405','--border':'rgba(40,180,80,0.14)','--muted':'#507860','--input-bg':'#010601','--accent':'#26de81','--accent2':'#9ef5c0','--cal-a':'#20bf6b','--cal-b':'#26de81'},
+    wm:null
+  },
+  'photo-ocean':{
+    label:'Ocean',bg:'#000b1a',accent:'#00b4d8',photo:'ocean',
+    emoji:['🌊','🐟'],
+    vars:{'--bg':'#000b1a','--card':'#001630','--border':'rgba(0,160,220,0.15)','--muted':'#3a6a8a','--input-bg':'#000810','--accent':'#00b4d8','--accent2':'#80d8ff','--cal-a':'#0288d1','--cal-b':'#00b4d8'},
+    wm:null
+  },
+  'photo-midnight':{
+    label:'Midnight',bg:'#01000c',accent:'#a29bfe',photo:'midnight',
+    emoji:['🌙','✨'],
+    vars:{'--bg':'#01000c','--card':'#0a0520','--border':'rgba(140,80,255,0.14)','--muted':'#6050a0','--input-bg':'#010008','--accent':'#a29bfe','--accent2':'#d0b8ff','--cal-a':'#6c5ce7','--cal-b':'#a29bfe'},
+    wm:null
   }
 };
 
@@ -3276,20 +3313,76 @@ function _buildWmSVG(items){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">${inner}</svg>`;
 }
 
+function _drawPhotoTheme(type){
+  const cv=document.getElementById('themeBg');
+  if(!cv)return;
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  cv.style.display='block';
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  if(type==='sunrise'){
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#040010');sky.addColorStop(0.22,'#200535');sky.addColorStop(0.46,'#780a1c');sky.addColorStop(0.65,'#cc3d00');sky.addColorStop(0.80,'#f07500');sky.addColorStop(1,'#ffc800');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const sy=H*0.68,sx=W*0.5;
+    const sun=ctx.createRadialGradient(sx,sy,0,sx,sy,W*0.7);
+    sun.addColorStop(0,'rgba(255,235,140,1)');sun.addColorStop(0.04,'rgba(255,195,60,0.95)');sun.addColorStop(0.1,'rgba(255,120,20,0.75)');sun.addColorStop(0.25,'rgba(220,50,0,0.4)');sun.addColorStop(0.55,'rgba(140,15,0,0.15)');sun.addColorStop(1,'rgba(60,0,10,0)');
+    ctx.fillStyle=sun;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalAlpha=0.18;ctx.fillStyle='#ffe8b0';
+    [[0.45,0.22,100,10],[0.72,0.30,80,8],[0.25,0.38,120,9],[0.6,0.44,70,7]].forEach(([cx,cy,rx,ry])=>{ctx.beginPath();ctx.ellipse(W*cx,H*cy,rx,ry,0.08,0,Math.PI*2);ctx.fill();});
+    ctx.restore();
+    ctx.fillStyle='#080005';ctx.beginPath();ctx.moveTo(0,H*0.84);
+    for(let x=0;x<=W;x+=8)ctx.lineTo(x,H*0.84+Math.sin(x*0.04)*6+Math.sin(x*0.09)*3);
+    ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  }else if(type==='forest'){
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#d8f2d8');sky.addColorStop(0.12,'#a8d8a8');sky.addColorStop(0.28,'#4fb84f');sky.addColorStop(0.52,'#267a26');sky.addColorStop(0.75,'#0d460d');sky.addColorStop(1,'#020802');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalAlpha=0.13;
+    for(let i=0;i<9;i++){const rx=W*(0.06+i*0.11),spread=50+i*6;const g=ctx.createLinearGradient(rx,0,rx+spread,H*0.65);g.addColorStop(0,'rgba(230,255,210,0.9)');g.addColorStop(0.5,'rgba(180,235,160,0.35)');g.addColorStop(1,'rgba(100,180,100,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(rx-4,0);ctx.lineTo(rx+10,0);ctx.lineTo(rx+spread+15,H*0.68);ctx.lineTo(rx+spread-5,H*0.68);ctx.closePath();ctx.fill();}
+    ctx.restore();
+    ctx.save();ctx.fillStyle='rgba(4,16,4,0.65)';
+    for(let i=0;i<12;i++){const tx=W*(0.02+i*0.09),th=H*(0.38+(i%3)*0.1),tw=W*0.07;ctx.beginPath();ctx.moveTo(tx,H);ctx.lineTo(tx-tw*0.45,H-th*0.38);ctx.lineTo(tx-tw*0.3,H-th*0.38);ctx.lineTo(tx-tw*0.55,H-th*0.62);ctx.lineTo(tx-tw*0.38,H-th*0.62);ctx.lineTo(tx,H-th);ctx.lineTo(tx+tw*0.38,H-th*0.62);ctx.lineTo(tx+tw*0.55,H-th*0.62);ctx.lineTo(tx+tw*0.3,H-th*0.38);ctx.lineTo(tx+tw*0.45,H-th*0.38);ctx.closePath();ctx.fill();}
+    ctx.restore();
+    const mist=ctx.createLinearGradient(0,H*0.72,0,H);mist.addColorStop(0,'rgba(190,240,190,0)');mist.addColorStop(0.5,'rgba(215,245,215,0.28)');mist.addColorStop(1,'rgba(235,255,235,0.55)');ctx.fillStyle=mist;ctx.fillRect(0,H*0.72,W,H*0.28);
+  }else if(type==='ocean'){
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#dff2ff');sky.addColorStop(0.18,'#9fd4f0');sky.addColorStop(0.4,'#0096c7');sky.addColorStop(0.58,'#0056a3');sky.addColorStop(0.78,'#00266b');sky.addColorStop(1,'#000b22');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const hy=H*0.42,sx=W*0.52;const sg=ctx.createRadialGradient(sx,hy-20,0,sx,hy,W*0.6);sg.addColorStop(0,'rgba(255,250,220,1)');sg.addColorStop(0.05,'rgba(255,220,140,0.85)');sg.addColorStop(0.15,'rgba(140,210,255,0.5)');sg.addColorStop(0.4,'rgba(0,140,220,0.2)');sg.addColorStop(1,'rgba(0,60,160,0)');ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalAlpha=0.35;ctx.fillStyle='#c8ecff';ctx.fillRect(0,hy-1,W,3);ctx.restore();
+    ctx.save();ctx.globalAlpha=0.22;ctx.fillStyle='#b0e8ff';for(let i=0;i<14;i++){const wy=hy+H*(0.04+i*0.065),wx=W*(0.08+(i*0.11)%0.84);ctx.beginPath();ctx.ellipse(wx,wy,18+i*4,2,0.08,0,Math.PI*2);ctx.fill();}ctx.restore();
+  }else if(type==='midnight'){
+    ctx.fillStyle='#01000c';ctx.fillRect(0,0,W,H);
+    [[0.6,0.22,W*0.6,'rgba(80,30,190,0.5)'],[0.28,0.52,W*0.5,'rgba(110,20,150,0.4)'],[0.78,0.68,W*0.45,'rgba(20,10,110,0.38)'],[0.42,0.82,W*0.42,'rgba(50,0,100,0.3)']].forEach(([nx,ny,nr,c])=>{const g=ctx.createRadialGradient(W*nx,H*ny,0,W*nx,H*ny,nr);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);});
+    const rng=s=>{let x=Math.sin(s)*10000;return x-Math.floor(x);};
+    for(let i=0;i<180;i++){const sx2=rng(i*7.3)*W,sy2=rng(i*11.7)*H,sr=rng(i*3.1)*1.6+0.3,sa=rng(i*5.9)*0.65+0.35;const sg=ctx.createRadialGradient(sx2,sy2,0,sx2,sy2,sr*2.5);sg.addColorStop(0,`rgba(230,220,255,${sa})`);sg.addColorStop(0.4,`rgba(180,160,255,${sa*0.4})`);sg.addColorStop(1,'rgba(80,60,180,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx2,sy2,sr*2.5,0,Math.PI*2);ctx.fill();}
+    const mx=W*0.74,my=H*0.17;const mg=ctx.createRadialGradient(mx,my,0,mx,my,W*0.44);mg.addColorStop(0,'rgba(210,200,255,0.95)');mg.addColorStop(0.07,'rgba(170,150,255,0.65)');mg.addColorStop(0.18,'rgba(100,75,210,0.3)');mg.addColorStop(0.45,'rgba(50,20,150,0.1)');mg.addColorStop(1,'rgba(10,0,60,0)');ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
+  }
+}
+
 function applyTheme(id){
   const theme=THEMES[id]||THEMES['default'];
   const root=document.documentElement;
+  const cv=document.getElementById('themeBg');
   THEME_VARS.forEach(v=>root.style.removeProperty(v));
   Object.entries(theme.vars||{}).forEach(([k,v])=>root.style.setProperty(k,v));
-  const svg=_buildWmSVG(theme.wm);
-  if(svg){
-    document.body.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-    document.body.style.backgroundSize='260px 260px';
-    document.body.style.backgroundRepeat='repeat';
-  }else{
+  if(theme.photo){
+    document.body.classList.add('glass-mode');
     document.body.style.backgroundImage='';
     document.body.style.backgroundSize='';
     document.body.style.backgroundRepeat='';
+    _drawPhotoTheme(theme.photo);
+  }else{
+    document.body.classList.remove('glass-mode');
+    if(cv){cv.style.display='none';}
+    const svg=_buildWmSVG(theme.wm);
+    if(svg){
+      document.body.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      document.body.style.backgroundSize='260px 260px';
+      document.body.style.backgroundRepeat='repeat';
+    }else{
+      document.body.style.backgroundImage='';
+      document.body.style.backgroundSize='';
+      document.body.style.backgroundRepeat='';
+    }
   }
   localStorage.setItem(pk('theme'),id);
   renderThemeRow();
@@ -3320,6 +3413,7 @@ function init(){
   else comboCat='breakfast';
   setComboCat(comboCat);
   applyTheme(localStorage.getItem(pk('theme'))||'default');
+  window.addEventListener('resize',()=>{const cur=localStorage.getItem(pk('theme'))||'default';const th=THEMES[cur];if(th&&th.photo)_drawPhotoTheme(th.photo);});
   loadGoals();loadReminders();renderProfiles();renderDay();renderRecent();updateProfilePill();
   // Set default date fields
   const t=today();
