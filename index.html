@@ -290,7 +290,7 @@ input[type=time]{color-scheme:dark;}
 body.glass-mode{background:transparent!important;background-image:none!important;}
 body.glass-mode .card,
 body.glass-mode .meal-sec,
-body.glass-mode .day-nav{background:rgba(0,0,0,0.58)!important;border-color:rgba(255,255,255,0.08)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+body.glass-mode .day-nav{background:rgba(0,0,0,var(--glass-a,0.58))!important;border-color:rgba(255,255,255,0.08)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
 body.glass-mode .bottom-nav{background:rgba(0,0,0,0.65)!important;border-top-color:rgba(255,255,255,0.07)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
 body.glass-mode .drawer{background:rgba(14,16,28,0.88)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
 body.glass-mode .app-header{background:rgba(0,0,0,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
@@ -651,15 +651,19 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
     <div class="period-btn" id="period-30" onclick="setPeriod(30)">30 Days</div>
     <div class="period-btn" id="period-report" onclick="setPeriod('report')">Report</div>
   </div>
-  <div class="card">
+  <div class="card" id="insightsCard">
+    <div class="card-title">💡 Insights · last 7 days vs previous 7</div>
+    <div id="insightsBody"></div>
+  </div>
+  <div class="card" id="histTrendCard">
     <div class="card-title">Calorie Trend</div>
     <div class="chart-wrap"><canvas id="histChart"></canvas></div>
   </div>
-  <div class="card">
+  <div class="card" id="histMacroCard">
     <div class="card-title">Macros Trend</div>
     <div class="chart-wrap"><canvas id="macroTrendChart"></canvas></div>
   </div>
-  <div class="card" style="display:flex;gap:12px;align-items:center;">
+  <div class="card" id="histSplitCard" style="display:flex;gap:12px;align-items:center;">
     <div style="flex:1;min-width:0;">
       <div class="card-title">Macro Split</div>
       <div class="chart-wrap" style="height:160px;"><canvas id="macroDonutChart"></canvas></div>
@@ -973,6 +977,9 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
     <div class="card-title">🎨 App Theme</div>
     <div class="theme-row" id="themeRow"></div>
     <div style="font-size:11px;color:var(--muted);margin-top:2px;">Tap a theme to change the look &amp; feel of the app</div>
+    <div class="card-title" style="margin-top:14px;">Card transparency <span style="text-transform:none;letter-spacing:0;font-weight:500;">(photo themes)</span></div>
+    <div class="period-toggle" id="glassPicker" style="margin-bottom:0;"></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;">Less glass is easier to read. More glass lets more of the photo show.</div>
   </div>
   <div class="card">
     <div class="card-title">Daily Goals</div>
@@ -1120,6 +1127,13 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
           <span class="ql">Qty</span>
           <input type="number" id="qtyInput" min="0.1" step="0.1" oninput="updateSelTotal()">
           <span class="qty-unit" id="qtyUnitLabel"></span>
+        </div>
+        <div class="chips" style="margin-top:8px;">
+          <div class="chip" onclick="setQty(0.5)">½</div>
+          <div class="chip" onclick="setQty(1)">1</div>
+          <div class="chip" onclick="setQty(1.5)">1½</div>
+          <div class="chip" onclick="setQty(2)">2</div>
+          <div class="chip" onclick="setQty(3)">3</div>
         </div>
         <div class="sel-total"><span class="tcal" id="selCal">0 kcal</span><span class="tmac" id="selMac"></span></div>
         <button class="btn-p" onclick="addFoodToMeal()">Add to Meal</button>
@@ -2176,7 +2190,7 @@ function openAdd(meal){
   document.getElementById('addDrawerDot').style.background=mealColors[meal];
   document.getElementById('addDrawerTitle').textContent='Add to '+mealLabels[meal];
   document.getElementById('foodSearch').value='';
-  document.getElementById('foodResults').innerHTML='';
+  searchFoods();
   document.getElementById('selectedFoodDiv').style.display='none';
   selFood=null;
   switchAddTab('search');
@@ -2198,8 +2212,12 @@ function searchFoods(){
   const el=document.getElementById('foodResults');
   if(!q){
     const myF=getMyFoods();
-    if(myF.length){el.innerHTML='<div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:4px 0 2px;">⭐ My Foods</div>'+myF.map(f=>`<div class="ri" onclick="selectMyFood('${encodeURIComponent(f.name)}')"><div><div class="rname">⭐ ${f.name}</div><div class="rmeta">${f.unit} · P${f.p}g C${f.c}g F${f.f}g</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="rcal">${f.cal} kcal</span><span onclick="event.stopPropagation();deleteMyFood('${f.name}')" style="font-size:10px;color:var(--muted);cursor:pointer;">✕ remove</span></div></div>`).join('');}
-    else el.innerHTML='';
+    const head=t=>`<div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:4px 0 2px;">${t}</div>`;
+    let html='';
+    if(myF.length)html+=head('⭐ My Foods')+myF.map(f=>`<div class="ri" onclick="selectMyFood('${encodeURIComponent(f.name)}')"><div><div class="rname">⭐ ${f.name}</div><div class="rmeta">${f.unit} · P${f.p}g C${f.c}g F${f.f}g</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="rcal">${f.cal} kcal</span><span onclick="event.stopPropagation();deleteMyFood('${f.name}')" style="font-size:10px;color:var(--muted);cursor:pointer;">✕ remove</span></div></div>`).join('');
+    const recent=JSON.parse(localStorage.getItem(pk('recent'))||'[]').map(n=>FOODS.find(f=>f.name===n)).filter(Boolean).slice(0,6);
+    if(recent.length)html+=head('🕘 Recent')+recent.map(f=>`<div class="ri" onclick="selectFood('${f.name}')">${foodTile(f.name,f.cat)}<div class="ri-info"><div class="rname">${f.name}</div><div class="rmeta">${f.unit}</div></div><span class="rcal">${f.cal} kcal</span></div>`).join('');
+    el.innerHTML=html;
     return;
   }
   const myHits=getMyFoods().filter(f=>f.name.toLowerCase().includes(q));
@@ -2241,6 +2259,11 @@ function selectFood(name){
   document.getElementById('qtyInput').value=1;
   document.getElementById('qtyUnitLabel').textContent='× '+selFood.unit;
   document.getElementById('selectedFoodDiv').style.display='block';
+  updateSelTotal();
+}
+
+function setQty(v){
+  document.getElementById('qtyInput').value=v;
   updateSelTotal();
 }
 
@@ -2413,12 +2436,70 @@ function getTodaySugar(){
   ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(i=>s+=(i.s||0)));
   return Math.round(s);
 }
+function renderInsights(){
+  const el=document.getElementById('insightsBody');if(!el)return;
+  const g=getGoals();const goalCal=g.cal||2000;const goalP=g.p||0;
+  const t=new Date(today());
+  const dayStat=i=>{
+    const d=new Date(t);d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const data=getDayData(ds);let cal=0,p=0,n=0;
+    ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(it=>{cal+=it.cal;p+=(it.p||0);n++;}));
+    return{ds,cal:Math.round(cal),p:Math.round(p),logged:n>0};
+  };
+  const cur=[],prev=[];
+  for(let i=0;i<7;i++)cur.push(dayStat(i));
+  for(let i=7;i<14;i++)prev.push(dayStat(i));
+  const curLogged=cur.filter(x=>x.logged);
+  const prevLogged=prev.filter(x=>x.logged);
+  if(!curLogged.length){el.innerHTML='<div class="empty">Log a few meals this week to see insights here.</div>';return;}
+  const avg=(arr,k)=>Math.round(arr.reduce((s,x)=>s+x[k],0)/arr.length);
+  const avgCur=avg(curLogged,'cal');
+  const avgPrev=prevLogged.length?avg(prevLogged,'cal'):null;
+  const avgP=avg(curLogged,'p');
+  const inRange=curLogged.filter(x=>Math.abs(x.cal-goalCal)<=goalCal*0.1).length;
+  const proteinHit=goalP?curLogged.filter(x=>x.p>=goalP).length:null;
+  const closest=curLogged.reduce((best,x)=>Math.abs(x.cal-goalCal)<Math.abs(best.cal-goalCal)?x:best);
+  const cutoff=new Date(t);cutoff.setDate(cutoff.getDate()-13);
+  const cutStr=cutoff.toISOString().slice(0,10);
+  const wIn=getWeightLog().filter(e=>e.date>=cutStr&&e.date<=today());
+  const wChange=wIn.length>=2?Math.round((wIn[wIn.length-1].kg-wIn[0].kg)*10)/10:null;
+
+  let verdict;
+  if(wChange!==null){
+    if(wChange<=-0.2&&avgCur<=goalCal)verdict='Weight is trending down and your average intake is under goal. You are on track.';
+    else if(wChange>=0.2&&avgCur>goalCal)verdict='Weight is rising and intake is above goal. Trimming 100–200 kcal a day should help.';
+    else verdict='Weight and intake are not moving clearly yet. Keep logging for a clearer trend.';
+  }else if(avgCur>goalCal*1.1)verdict='Average intake is above goal this week.';
+  else if(avgCur<goalCal*0.9)verdict='Average intake is under goal this week. Make sure you are eating enough.';
+  else verdict='Average intake is on target this week.';
+
+  const deltaTxt=avgPrev===null?'':(()=>{
+    const d=avgCur-avgPrev;
+    if(d===0)return `<span style="color:var(--muted);">same as prior week</span>`;
+    return `<span style="color:${d>0?'var(--danger)':'var(--accent)'};">${d>0?'▲':'▼'} ${Math.abs(d)} vs prior week</span>`;
+  })();
+  const wTxt=wChange===null?'<span style="color:var(--muted);">log 2+ weights to see</span>':
+    `<span style="color:${wChange>0?'var(--danger)':wChange<0?'var(--accent)':'var(--muted)'};">${wChange>0?'+':''}${wChange} kg over 14 days</span>`;
+
+  el.innerHTML=`
+    <div class="stat-row"><span class="sr-label">Avg calories / logged day</span><span class="sr-val">${avgCur} kcal <span style="font-size:11px;font-weight:500;">${deltaTxt}</span></span></div>
+    <div class="stat-row"><span class="sr-label">Days within ±10% of goal</span><span class="sr-val">${inRange}/${curLogged.length}</span></div>
+    <div class="stat-row"><span class="sr-label">Avg protein${goalP?' (goal '+goalP+'g)':''}</span><span class="sr-val">${avgP}g${proteinHit!==null?` <span style="font-size:11px;font-weight:500;color:var(--muted);">hit goal ${proteinHit}/${curLogged.length} days</span>`:''}</span></div>
+    <div class="stat-row"><span class="sr-label">Logging consistency</span><span class="sr-val">${curLogged.length}/7 days</span></div>
+    <div class="stat-row"><span class="sr-label">Closest to goal</span><span class="sr-val">${new Date(closest.ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})} · ${closest.cal} kcal</span></div>
+    <div class="stat-row"><span class="sr-label">Weight</span><span class="sr-val">${wTxt}</span></div>
+    <div style="font-size:12px;color:var(--text);margin-top:10px;line-height:1.5;">${verdict}</div>`;
+}
+
 function renderHistory(){
+  renderInsights();
   if(histPeriod==='report'){
     document.getElementById('healthReportSection').style.display='';
     renderHealthReport();return;
   }
   document.getElementById('healthReportSection').style.display='none';
+  ['histTrendCard','histMacroCard','histSplitCard'].forEach(id=>document.getElementById(id).style.display='');
   const days=[];const t=today();
   for(let i=histPeriod-1;i>=0;i--){const d=new Date(t);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
   const rows=days.map(d=>{
@@ -3013,9 +3094,7 @@ let balanceChart=null;
 function renderHealthReport(){
   document.getElementById('healthReportSection').style.display='';
   renderWeeklyReportCard();
-  document.querySelector('#tab-history .card:nth-child(2)').style.display='none';
-  document.querySelector('#tab-history .card:nth-child(3)').style.display='none';
-  document.querySelector('#tab-history .card:nth-child(4)').style.display='none';
+  ['histTrendCard','histMacroCard','histSplitCard'].forEach(id=>document.getElementById(id).style.display='none');
 
   const t=today();const days=[];
   for(let i=29;i>=0;i--){const d=new Date(t);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
@@ -3388,6 +3467,23 @@ function applyTheme(id){
   renderThemeRow();
 }
 
+const GLASS_LEVELS={less:{label:'Less glass',a:.58},medium:{label:'Medium',a:.38},more:{label:'More glass',a:.18}};
+function applyGlassLevel(){
+  const cur=localStorage.getItem(pk('glass'))||'less';
+  const lvl=GLASS_LEVELS[cur]||GLASS_LEVELS.less;
+  document.documentElement.style.setProperty('--glass-a',lvl.a);
+  renderGlassPicker();
+}
+function setGlassLevel(id){
+  localStorage.setItem(pk('glass'),id);
+  applyGlassLevel();
+}
+function renderGlassPicker(){
+  const el=document.getElementById('glassPicker');if(!el)return;
+  const cur=localStorage.getItem(pk('glass'))||'less';
+  el.innerHTML=Object.entries(GLASS_LEVELS).map(([id,l])=>`<div class="period-btn${id===cur?' active':''}" onclick="setGlassLevel('${id}')">${l.label}</div>`).join('');
+}
+
 function renderThemeRow(){
   const el=document.getElementById('themeRow');if(!el)return;
   const cur=localStorage.getItem(pk('theme'))||'default';
@@ -3413,6 +3509,7 @@ function init(){
   else comboCat='breakfast';
   setComboCat(comboCat);
   applyTheme(localStorage.getItem(pk('theme'))||'default');
+  applyGlassLevel();
   window.addEventListener('resize',()=>{const cur=localStorage.getItem(pk('theme'))||'default';const th=THEMES[cur];if(th&&th.photo)_drawPhotoTheme(th.photo);});
   loadGoals();loadReminders();renderProfiles();renderDay();renderRecent();updateProfilePill();
   // Set default date fields
