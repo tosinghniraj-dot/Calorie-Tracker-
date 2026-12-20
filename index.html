@@ -497,7 +497,8 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
         <div class="meal-bub bub-bf">🌅</div>
         <span class="meal-title" style="flex:1">Breakfast</span>
         <span class="meal-kb kbf" id="kcal-breakfast">0 kcal</span>
-        <button onclick="copyMealFromPrev('breakfast')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
+        <button onclick="copyMealFromPrev('breakfast')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">📋 Copy last</button>
+        <button onclick="saveMealAsCombo('breakfast')" title="Save this meal as a combo" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">⭐</button>
         <button class="add-btn" onclick="openAdd('breakfast')">+ Add</button>
       </div>
       <div class="meal-items" id="items-breakfast"><div class="m-empty">Nothing added yet</div></div>
@@ -507,7 +508,8 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
         <div class="meal-bub bub-lu">☀️</div>
         <span class="meal-title" style="flex:1">Lunch</span>
         <span class="meal-kb klu" id="kcal-lunch">0 kcal</span>
-        <button onclick="copyMealFromPrev('lunch')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
+        <button onclick="copyMealFromPrev('lunch')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">📋 Copy last</button>
+        <button onclick="saveMealAsCombo('lunch')" title="Save this meal as a combo" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">⭐</button>
         <button class="add-btn" onclick="openAdd('lunch')">+ Add</button>
       </div>
       <div class="meal-items" id="items-lunch"><div class="m-empty">Nothing added yet</div></div>
@@ -517,7 +519,8 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
         <div class="meal-bub bub-dn">🌙</div>
         <span class="meal-title" style="flex:1">Dinner</span>
         <span class="meal-kb kdn" id="kcal-dinner">0 kcal</span>
-        <button onclick="copyMealFromPrev('dinner')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
+        <button onclick="copyMealFromPrev('dinner')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">📋 Copy last</button>
+        <button onclick="saveMealAsCombo('dinner')" title="Save this meal as a combo" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">⭐</button>
         <button class="add-btn" onclick="openAdd('dinner')">+ Add</button>
       </div>
       <div class="meal-items" id="items-dinner"><div class="m-empty">Nothing added yet</div></div>
@@ -527,7 +530,8 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
         <div class="meal-bub bub-ex">🍵</div>
         <span class="meal-title" style="flex:1">Snacks / Extra</span>
         <span class="meal-kb kex" id="kcal-extra">0 kcal</span>
-        <button onclick="copyMealFromPrev('extra')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;line-height:1;">📋</button>
+        <button onclick="copyMealFromPrev('extra')" title="Copy from recent day" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">📋 Copy last</button>
+        <button onclick="saveMealAsCombo('extra')" title="Save this meal as a combo" style="background:none;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--muted);font-size:11px;cursor:pointer;flex-shrink:0;line-height:1;">⭐</button>
         <button class="add-btn" onclick="openAdd('extra')">+ Add</button>
       </div>
       <div class="meal-items" id="items-extra"><div class="m-empty">Nothing added yet</div></div>
@@ -654,6 +658,10 @@ body.glass-mode .fasting-banner{background:rgba(0,0,0,0.5)!important;}
   <div class="card" id="insightsCard">
     <div class="card-title">💡 Insights · last 7 days vs previous 7</div>
     <div id="insightsBody"></div>
+  </div>
+  <div class="card" id="trendsCard">
+    <div class="card-title">📈 4-week trends</div>
+    <div id="trendsBody"></div>
   </div>
   <div class="card" id="histTrendCard">
     <div class="card-title">Calorie Trend</div>
@@ -2408,6 +2416,18 @@ function saveCustomCombo(){
   renderNewComboItems();renderCustomCombos();toast('Combo saved!');
 }
 
+function saveMealAsCombo(meal){
+  const items=getDayData(currentDate)[meal]||[];
+  if(!items.length){toast('Nothing in this meal yet');return;}
+  newComboItems=items.map(i=>({name:i.name,cal:i.cal,p:i.p||0,c:i.c||0,f:i.f||0,s:i.s||0}));
+  document.getElementById('newComboMeal').value=meal;
+  renderNewComboItems();
+  switchMainTab('meals');
+  switchMealsSub('custom');
+  document.getElementById('newComboName').focus();
+  toast('Name your combo and tap Save');
+}
+
 function renderCustomCombos(){
   const el=document.getElementById('customComboList');
   const combos=getCustomCombos();
@@ -2492,8 +2512,56 @@ function renderInsights(){
     <div style="font-size:12px;color:var(--text);margin-top:10px;line-height:1.5;">${verdict}</div>`;
 }
 
+function renderTrends30(){
+  const el=document.getElementById('trendsBody');if(!el)return;
+  const g=getGoals();const goalCal=g.cal||2000;const goalP=g.p||0;
+  const t=new Date(today());
+  const days=[];
+  for(let i=0;i<28;i++){
+    const d=new Date(t);d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const data=getDayData(ds);let cal=0,p=0,n=0;
+    ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(it=>{cal+=it.cal;p+=(it.p||0);n++;}));
+    days.push({i,cal:Math.round(cal),p:Math.round(p),logged:n>0});
+  }
+  const logged=days.filter(x=>x.logged);
+  if(!logged.length){el.innerHTML='<div class="empty">Log a few days to see 4-week trends here.</div>';return;}
+  const labels=['This week','1 week ago','2 weeks ago','3 weeks ago'];
+  const weeks=[0,1,2,3].map(w=>{
+    const arr=days.filter(x=>Math.floor(x.i/7)===w&&x.logged);
+    return{label:labels[w],n:arr.length,avg:arr.length?Math.round(arr.reduce((s,x)=>s+x.cal,0)/arr.length):null};
+  });
+  const max=Math.max(goalCal*1.3,...weeks.map(w=>w.avg||0));
+  const goalPos=goalCal/max*100;
+  const rows=weeks.map(w=>{
+    if(w.avg===null)return `<div class="stat-row"><span class="sr-label">${w.label}</span><span class="sr-val" style="color:var(--muted);">no data</span></div>`;
+    const col=Math.abs(w.avg-goalCal)<=goalCal*0.1?'var(--accent)':w.avg>goalCal?'var(--danger)':'var(--accent2)';
+    return `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span class="sr-label">${w.label} · ${w.n}/7 logged</span><span class="sr-val">${w.avg} kcal</span></div>
+      <div style="position:relative;height:8px;background:var(--border);border-radius:4px;"><div style="height:8px;border-radius:4px;background:${col};width:${Math.min(100,w.avg/max*100)}%;"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${goalPos}%;width:2px;background:var(--text);opacity:.5;"></div></div>
+    </div>`;
+  }).join('');
+  const scored=weeks.filter(w=>w.avg!==null);
+  const dev=w=>Math.abs(w.avg-goalCal);
+  const best=scored.reduce((b,w)=>dev(w)<dev(b)?w:b);
+  const worst=scored.reduce((b,w)=>dev(w)>dev(b)?w:b);
+  const pHit=goalP?Math.round(logged.filter(x=>x.p>=goalP).length/logged.length*100):null;
+  const cutoff=new Date(t);cutoff.setDate(cutoff.getDate()-27);
+  const cutStr=cutoff.toISOString().slice(0,10);
+  const wIn=getWeightLog().filter(e=>e.date>=cutStr&&e.date<=today());
+  const wChange=wIn.length>=2?Math.round((wIn[wIn.length-1].kg-wIn[0].kg)*10)/10:null;
+  el.innerHTML=`${rows}
+    <div class="stat-row"><span class="sr-label">Days logged (28 days)</span><span class="sr-val">${logged.length}/28</span></div>
+    <div class="stat-row"><span class="sr-label">Protein goal hit</span><span class="sr-val">${pHit===null?'—':pHit+'% of logged days'}</span></div>
+    <div class="stat-row"><span class="sr-label">Weight change (28 days)</span><span class="sr-val">${wChange===null?'<span style="color:var(--muted);">log 2+ weights</span>':(wChange>0?'+':'')+wChange+' kg'}</span></div>
+    <div class="stat-row"><span class="sr-label">Closest week to goal</span><span class="sr-val">${best.label} · ${best.avg} kcal</span></div>
+    <div class="stat-row"><span class="sr-label">Furthest week from goal</span><span class="sr-val">${worst.label} · ${worst.avg} kcal</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px;">Bars show weekly average calories on logged days. The white tick marks your calorie goal.</div>`;
+}
+
 function renderHistory(){
   renderInsights();
+  renderTrends30();
   if(histPeriod==='report'){
     document.getElementById('healthReportSection').style.display='';
     renderHealthReport();return;
