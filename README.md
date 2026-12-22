@@ -1,1 +1,41 @@
 # Calorie-Tracker-
+
+A calorie and health tracker that runs as a web app (installable as a PWA). No build step: open `index.html` through any static server.
+
+## Project layout
+
+```
+index.html        App markup (all tabs, drawers, modals) and script/style links
+css/app.css       All styles
+js/               App logic, one file per area (loaded in this order from index.html)
+  data.js           Food database, combos, exercise and static data
+  core.js           State, storage helpers, tab navigation, toast, day navigation
+  today.js          Today tab: calorie ring, meals, water, fasting
+  food-log.js       Add-food drawer, recent items, combos
+  history.js        History tab: calorie and macro charts, daily table
+  body.js           Body tab: weight/BMI, exercise, sugar, blood pressure, body fat
+  settings.js       Goals, notifications, profiles, profile info, export
+  insights.js       Smart suggestions, calorie balance, health report
+  records.js        Lab/medical records, reset
+  theme.js          Colour themes, photo backgrounds, glass transparency
+  init.js           App start-up
+  backup-reminders.js  Backup & restore, reminders and habits
+  progress.js       Weight goal, progress charts, weekly report card
+  planner-share.js  Weekly meal planner, day summary share card
+  recipes-streaks.js  Recipe builder, streaks and badges
+  copy-and-download.js  Copy meal from a previous day, report download
+sw.js             Service worker: cache name and the list of files cached for offline use
+manifest.json     PWA manifest
+```
+
+Scripts are plain (non-module) files that share one global scope, so the order in `index.html` matters: `data.js` first, `init.js` after the feature files.
+
+## Working on the app
+
+- When you add a file under `js/` or `css/`, add it to the `ASSETS` list in `sw.js` and bump the `CACHE` version, so phones pick up the change.
+- Keep new features in the file for their area; create a new file for a new area and add it to `index.html`.
+- Storage keys are namespaced per profile through `pk()` in `js/core.js`.
+
+## Deployment
+
+Pushing to `main` deploys the site to GitHub Pages (`.github/workflows/deploy.yml`).

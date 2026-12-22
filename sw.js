@@ -1,5 +1,5 @@
-const CACHE = 'calorie-tracker-v50';
-const ASSETS = ['./','./index.html','./manifest.json','./icon.svg'];
+const CACHE = 'calorie-tracker-v51';
+const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/history.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/init.js','./js/backup-reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
