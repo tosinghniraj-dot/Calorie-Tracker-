@@ -17,8 +17,7 @@ function downloadWeeklyPDF(){
   const trends=getTrends28();
   const goals=getGoals();
   const info=getProfileInfo();
-  // The built-in PDF fonts only cover Latin text
-  const name=(info.displayName||(activeProfile==='default'?'Me':activeProfile)).replace(/[^\x20-\x7E\xA0-\xFF]/g,'').trim()||'Not shown';
+  const name=pdfText(info.displayName||(activeProfile==='default'?'Me':activeProfile))||'Not shown';
   const fmtD=(ds,o)=>new Date(ds+'T00:00:00').toLocaleDateString('en-IN',o);
   const long={day:'numeric',month:'short',year:'numeric'};
 

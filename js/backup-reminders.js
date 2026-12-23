@@ -24,12 +24,15 @@ function handleRestore(input){
   reader.onload=function(e){
     try{
       const bk=JSON.parse(e.target.result);
-      if(!bk.data)throw new Error('Invalid backup');
+      if(!bk.data||!bk.profile)throw new Error('Invalid backup');
       const count=Object.keys(bk.data).length;
       if(!confirm('Restore '+count+' records from backup ('+bk.date+') for profile "'+bk.profile+'"?\nThis will overwrite existing data for that profile.'))return;
+      const known=getProfiles();
       Object.entries(bk.data).forEach(([k,v])=>localStorage.setItem(k,v));
-      // switch to restored profile if different
-      if(bk.profile&&bk.profile!==activeProfile){activeProfile=bk.profile;}
+      // A main-profile backup replaces the profile list, and other backups don't carry one
+      saveProfiles([...new Set([...known,...getProfiles(),bk.profile])]);
+      activeProfile=bk.profile;
+      applyTheme(localStorage.getItem(pk('theme'))||'default');applyGlassLevel();applyTextSize();
       loadGoals();loadReminders();renderProfiles();renderDay();renderRecent();updateProfilePill();
       alert('✅ Restore complete! '+count+' records loaded.');
     }catch(err){alert('❌ Could not restore: '+err.message);}

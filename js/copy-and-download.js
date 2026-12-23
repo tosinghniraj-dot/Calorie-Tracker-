@@ -111,11 +111,13 @@ function renderWeeklyChart(){
 }
 
 // ── Download Report ───────────────────────────────────────────────────────────
+// The built-in PDF fonts only cover Latin text, so emoji and other scripts print as garbage
+function pdfText(s){return String(s).replace(/[^\x20-\x7E\xA0-\xFF]/g,'').trim();}
 function getReportData(){
   const data=getDayData(currentDate);
   const goals=getGoals();
   const info=getProfileInfo();
-  const name=info.name||getCurrentProfile();
+  const name=pdfText(info.displayName||(activeProfile==='default'?'Me':activeProfile))||'Not shown';
   const water=getWater(currentDate);
   const meals=['breakfast','lunch','dinner','extra','fullday'];
   const mealNames={'breakfast':'Breakfast','lunch':'Lunch','dinner':'Dinner','extra':'Snacks / Extra','fullday':'Full Day Log'};
@@ -126,10 +128,11 @@ function getReportData(){
     if(!items.length)return;
     let mCal=0,rows=[];
     items.forEach(it=>{
-      const kcal=Math.round(it.cal*it.qty);
-      totCal+=kcal;totP+=it.p*it.qty;totC+=it.c*it.qty;totF+=it.f*it.qty;totS+=(it.s||0)*it.qty;
+      // Logged items already store totals for their quantity
+      const kcal=Math.round(it.cal);
+      totCal+=kcal;totP+=(it.p||0);totC+=(it.c||0);totF+=(it.f||0);totS+=(it.s||0);
       mCal+=kcal;
-      rows.push({name:it.name,qty:it.qty,unit:it.unit,cal:kcal,p:Math.round(it.p*it.qty),c:Math.round(it.c*it.qty),f:Math.round(it.f*it.qty)});
+      rows.push({name:pdfText(it.name)||'Unnamed item',qty:it.qty,unit:it.unit,cal:kcal,p:Math.round(it.p||0),c:Math.round(it.c||0),f:Math.round(it.f||0)});
     });
     mealSections.push({label:mealNames[m],cal:mCal,rows});
   });
@@ -170,7 +173,7 @@ function downloadReportPDF(){
   // Header
   doc.setFillColor(255,99,72);doc.rect(0,0,W,14,'F');
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(255,255,255);
-  doc.text('🍽  Calorie Tracker — Daily Report',M,9.5);
+  doc.text('Calorie Tracker: Daily Report',M,9.5);
   y=22;
 
   // Date + Profile
@@ -179,10 +182,11 @@ function downloadReportPDF(){
   y+=3;rule([220,220,220]);
 
   // Summary box
-  doc.setFillColor(248,248,248);doc.roundedRect(M,y,CW,34,3,3,'F');
+  doc.setFillColor(248,248,248);doc.roundedRect(M,y,CW,42,3,3,'F');
   const col=M+6,col2=M+CW/2;
   y+=8;
-  ln('DAILY SUMMARY',9,true,[150,150,150]);
+  doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(150,150,150);
+  doc.text('DAILY SUMMARY',col,y);y+=5.5;
   y+=1;
   doc.setFontSize(11);doc.setFont('helvetica','bold');
   const pct=(v,g)=>g?Math.round(v/g*100)+'%':'—';
@@ -200,8 +204,8 @@ function downloadReportPDF(){
   macroRow('Fat',d.totF,d.goals.f,'g',[80,150,230]);
   doc.setTextColor(100,100,100);doc.setFont('helvetica','normal');doc.setFontSize(9);
   doc.text('Sugar: '+d.totS+'g',col,y);
-  doc.text('Water: '+d.water+' ml ('+Math.floor(d.water/250)+' glasses)',col2,y);
-  y+=10;rule([200,200,200]);
+  doc.text('Water: '+Math.round(d.water*250)+' ml ('+Math.round(d.water*10)/10+' glasses)',col2,y);
+  y+=10;rule([200,200,200]);y+=2;
 
   // Meals
   ln('MEAL LOG',10,true,[80,80,80]);
