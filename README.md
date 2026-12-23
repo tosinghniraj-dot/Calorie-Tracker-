@@ -18,17 +18,17 @@ js/               App logic, one file per area (loaded in this order from index.
   insights.js       Smart suggestions, calorie balance, health report
   records.js        Lab/medical records, reset
   theme.js          Colour themes, photo backgrounds, glass transparency
-  init.js           App start-up
   backup-reminders.js  Backup & restore, reminders and habits
   progress.js       Weight goal, progress charts, weekly report card
   planner-share.js  Weekly meal planner, day summary share card
   recipes-streaks.js  Recipe builder, streaks and badges
   copy-and-download.js  Copy meal from a previous day, report download
+  init.js           App start-up (always loaded last)
 sw.js             Service worker: cache name and the list of files cached for offline use
 manifest.json     PWA manifest
 ```
 
-Scripts are plain (non-module) files that share one global scope, so the order in `index.html` matters: `data.js` first, `init.js` after the feature files.
+Scripts are plain (non-module) files that share one global scope, so the order in `index.html` matters: `data.js` first, `init.js` last, because it calls into every feature file as soon as it loads.
 
 ## Working on the app
 
