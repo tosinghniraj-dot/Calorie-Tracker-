@@ -98,8 +98,11 @@ function switchAddTab(t){
   activeAddTab=t;
   document.getElementById('add-search').style.display=t==='search'?'':'none';
   document.getElementById('add-custom').style.display=t==='custom'?'':'none';
+  document.getElementById('add-scan').style.display=t==='scan'?'':'none';
   document.getElementById('tab-search').classList.toggle('active',t==='search');
   document.getElementById('tab-custom').classList.toggle('active',t==='custom');
+  document.getElementById('tab-scan').classList.toggle('active',t==='scan');
+  if(t==='scan')startScan();else stopScan();
 }
 
 // ── Toast ─────────────────────────────────────────────────────────────────────

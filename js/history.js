@@ -68,8 +68,7 @@ function renderInsights(){
     <div style="font-size:12px;color:var(--text);margin-top:10px;line-height:1.5;">${verdict}</div>`;
 }
 
-function renderTrends30(){
-  const el=document.getElementById('trendsBody');if(!el)return;
+function getTrends28(){
   const g=getGoals();const goalCal=g.cal||2000;const goalP=g.p||0;
   const t=new Date(today());
   const days=[];
@@ -81,12 +80,22 @@ function renderTrends30(){
     days.push({i,cal:Math.round(cal),p:Math.round(p),logged:n>0});
   }
   const logged=days.filter(x=>x.logged);
-  if(!logged.length){el.innerHTML='<div class="empty">Log a few days to see 4-week trends here.</div>';return;}
   const labels=['This week','1 week ago','2 weeks ago','3 weeks ago'];
   const weeks=[0,1,2,3].map(w=>{
     const arr=days.filter(x=>Math.floor(x.i/7)===w&&x.logged);
     return{label:labels[w],n:arr.length,avg:arr.length?Math.round(arr.reduce((s,x)=>s+x.cal,0)/arr.length):null};
   });
+  const pHit=goalP&&logged.length?Math.round(logged.filter(x=>x.p>=goalP).length/logged.length*100):null;
+  const cutoff=new Date(t);cutoff.setDate(cutoff.getDate()-27);
+  const cutStr=cutoff.toISOString().slice(0,10);
+  const wIn=getWeightLog().filter(e=>e.date>=cutStr&&e.date<=today());
+  const wChange=wIn.length>=2?Math.round((wIn[wIn.length-1].kg-wIn[0].kg)*10)/10:null;
+  return{goalCal,logged,weeks,pHit,wChange};
+}
+function renderTrends30(){
+  const el=document.getElementById('trendsBody');if(!el)return;
+  const{goalCal,logged,weeks,pHit,wChange}=getTrends28();
+  if(!logged.length){el.innerHTML='<div class="empty">Log a few days to see 4-week trends here.</div>';return;}
   const max=Math.max(goalCal*1.3,...weeks.map(w=>w.avg||0));
   const goalPos=goalCal/max*100;
   const rows=weeks.map(w=>{
@@ -101,11 +110,6 @@ function renderTrends30(){
   const dev=w=>Math.abs(w.avg-goalCal);
   const best=scored.reduce((b,w)=>dev(w)<dev(b)?w:b);
   const worst=scored.reduce((b,w)=>dev(w)>dev(b)?w:b);
-  const pHit=goalP?Math.round(logged.filter(x=>x.p>=goalP).length/logged.length*100):null;
-  const cutoff=new Date(t);cutoff.setDate(cutoff.getDate()-27);
-  const cutStr=cutoff.toISOString().slice(0,10);
-  const wIn=getWeightLog().filter(e=>e.date>=cutStr&&e.date<=today());
-  const wChange=wIn.length>=2?Math.round((wIn[wIn.length-1].kg-wIn[0].kg)*10)/10:null;
   el.innerHTML=`${rows}
     <div class="stat-row"><span class="sr-label">Days logged (28 days)</span><span class="sr-val">${logged.length}/28</span></div>
     <div class="stat-row"><span class="sr-label">Protein goal hit</span><span class="sr-val">${pHit===null?'—':pHit+'% of logged days'}</span></div>

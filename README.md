@@ -17,13 +17,17 @@ js/               App logic, one file per area (loaded in this order from index.
   settings.js       Goals, notifications, profiles, profile info, export
   insights.js       Smart suggestions, calorie balance, health report
   records.js        Lab/medical records, reset
-  theme.js          Colour themes, photo backgrounds, glass transparency
+  theme.js          Colour themes, photo backgrounds, glass transparency, text size
   backup-reminders.js  Backup & restore, reminders and habits
   progress.js       Weight goal, progress charts, weekly report card
   planner-share.js  Weekly meal planner, day summary share card
   recipes-streaks.js  Recipe builder, streaks and badges
   copy-and-download.js  Copy meal from a previous day, report download
+  barcode.js        Barcode scanner and Open Food Facts lookup
+  goal-alerts.js    Protein and calorie nudges on the Today tab
+  weekly-pdf.js     Weekly report PDF for a doctor or dietitian
   init.js           App start-up (always loaded last)
+js/vendor/        Third-party code: ZXing barcode reader (Apache 2.0), used where the browser has no built-in one
 sw.js             Service worker: cache name and the list of files cached for offline use
 manifest.json     PWA manifest
 ```

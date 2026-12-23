@@ -1,5 +1,5 @@
-const CACHE = 'calorie-tracker-v52';
-const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/history.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/init.js','./js/backup-reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js'];
+const CACHE = 'calorie-tracker-v53';
+const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/history.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup-reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -101,6 +101,8 @@ self.addEventListener('periodicsync',e=>{
 });
 
 self.addEventListener('fetch', e => {
+  // Offline, the index.html fallback below would look like a product answer
+  if (new URL(e.request.url).hostname.endsWith('openfoodfacts.org')) return;
   e.respondWith(
     fetch(e.request).then(res => {
       if (res && res.status === 200 && e.request.method === 'GET') {

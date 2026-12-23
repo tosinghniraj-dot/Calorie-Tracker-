@@ -101,8 +101,7 @@ function renderMacroCharts(days){
 }
 
 // ── Feature 16: Weekly Report Card ────────────────────────────────────────────
-function renderWeeklyReportCard(){
-  const el=document.getElementById('weeklyReportCardBody');if(!el)return;
+function getWeeklyReportStats(){
   const goals=JSON.parse(localStorage.getItem(pk('goals'))||'{}');
   const goalCal=goals.cal||2000;
   let loggedDays=0,onGoalDays=0,goodWaterDays=0,totalAdh=0;
@@ -132,6 +131,11 @@ function renderWeeklyReportCard(){
   else if(score>=70){grade='B';gc='#5b9cf6';gm='Good effort!';}
   else if(score>=55){grade='C';gc='#e8a33d';gm='Room to improve.';}
   else{grade='D';gc='#ff7c5c';gm='Keep going!';}
+  return{goalCal,loggedDays,goodWaterDays,dayScores,avgAdh,conPct,watPct,score,grade,gc,gm};
+}
+function renderWeeklyReportCard(){
+  const el=document.getElementById('weeklyReportCardBody');if(!el)return;
+  const{goalCal,loggedDays,goodWaterDays,dayScores,avgAdh,conPct,watPct,score,grade,gc,gm}=getWeeklyReportStats();
   const bar=(v,c)=>`<div style="height:6px;border-radius:3px;background:var(--border);margin:3px 0 10px;"><div style="height:6px;border-radius:3px;background:${c};width:${Math.min(100,v)}%;transition:width .4s;"></div></div>`;
   el.innerHTML=`
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">

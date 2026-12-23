@@ -8,6 +8,7 @@ function init(){
   setComboCat(comboCat);
   applyTheme(localStorage.getItem(pk('theme'))||'default');
   applyGlassLevel();
+  applyTextSize();
   window.addEventListener('resize',()=>{const cur=localStorage.getItem(pk('theme'))||'default';const th=THEMES[cur];if(th&&th.photo)_drawPhotoTheme(th.photo);});
   loadGoals();loadReminders();renderProfiles();renderDay();renderRecent();updateProfilePill();
   // Set default date fields
@@ -40,6 +41,7 @@ function init(){
   // Run all checks when user opens/returns to app (page becomes visible)
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'){
+      renderGoalAlerts();
       checkReminders();
       checkWaterReminder();
       checkWalkReminder();

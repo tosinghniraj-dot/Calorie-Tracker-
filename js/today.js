@@ -102,6 +102,7 @@ function renderTotals(){
     const el=document.getElementById(id);
     if(el)el.style.width=(goal?Math.min(100,val/goal*100):0)+'%';
   });
+  renderGoalAlerts();
 }
 
 function renderWaterSmall(){

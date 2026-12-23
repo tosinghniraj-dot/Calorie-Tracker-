@@ -10,6 +10,7 @@ function openAdd(meal){
   searchFoods();
   document.getElementById('selectedFoodDiv').style.display='none';
   selFood=null;
+  document.getElementById('scanCode').value='';
   switchAddTab('search');
   openDrawer('addDrawer');
   setTimeout(()=>document.getElementById('foodSearch').focus(),200);
@@ -20,6 +21,7 @@ function openDrawer(id){
   document.getElementById(id).classList.add('open');
 }
 function closeDrawer(){
+  stopScan();
   document.getElementById('overlay').classList.remove('open');
   document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('open'));
 }

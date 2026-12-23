@@ -174,6 +174,19 @@ function renderGlassPicker(){
   el.innerHTML=Object.entries(GLASS_LEVELS).map(([id,l])=>`<div class="period-btn${id===cur?' active':''}" onclick="setGlassLevel('${id}')">${l.label}</div>`).join('');
 }
 
+// Device-wide rather than per profile
+const TEXT_SIZES={normal:{label:'Normal',z:1},large:{label:'Large',z:1.15},xlarge:{label:'Extra large',z:1.3}};
+function applyTextSize(){
+  const cur=localStorage.getItem('text_size')||'normal';
+  document.documentElement.style.setProperty('--ui-zoom',TEXT_SIZES[cur].z);
+  document.body.classList.toggle('text-big',cur!=='normal');
+  document.getElementById('textSizePicker').innerHTML=Object.entries(TEXT_SIZES).map(([id,l])=>`<div class="period-btn${id===cur?' active':''}" onclick="setTextSize('${id}')">${l.label}</div>`).join('');
+}
+function setTextSize(id){
+  localStorage.setItem('text_size',id);
+  applyTextSize();
+}
+
 function renderThemeRow(){
   const el=document.getElementById('themeRow');if(!el)return;
   const cur=localStorage.getItem(pk('theme'))||'default';

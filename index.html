@@ -80,6 +80,8 @@
     <div class="if-timer" id="ifTimer" style="display:none;"></div>
   </div>
 
+  <div id="goalAlerts"></div>
+
   <div class="card" id="calRingCard" style="padding:16px;">
     <div class="ring-row">
       <div class="ring-wrap">
@@ -294,7 +296,7 @@
 
   <div style="display:flex;gap:8px;">
     <button class="btn-s" style="flex:1;margin-top:0;" id="resetDayBtn">Clear Today's Log</button>
-    <button class="btn-s" style="margin-top:0;padding:12px 14px;flex-shrink:0;" onclick="openShareCard()" title="Share day summary">📤 Share</button>
+    <button class="btn-s" style="margin-top:0;padding:12px 14px;flex-shrink:0;width:auto;" onclick="openShareCard()" title="Share day summary">📤 Share</button>
   </div>
 </div>
 </div>
@@ -413,6 +415,7 @@
     <div class="card">
       <div class="card-title">🏅 Weekly Report Card</div>
       <div id="weeklyReportCardBody"></div>
+      <button class="btn-p" onclick="downloadWeeklyPDF()">📄 Download weekly PDF</button>
     </div>
     <div class="card">
       <div class="card-title">📊 Weekly Calorie Balance</div>
@@ -707,6 +710,8 @@
     <div class="card-title" style="margin-top:14px;">Card transparency <span style="text-transform:none;letter-spacing:0;font-weight:500;">(photo themes)</span></div>
     <div class="period-toggle" id="glassPicker" style="margin-bottom:0;"></div>
     <div style="font-size:11px;color:var(--muted);margin-top:6px;">Less glass is easier to read. More glass lets more of the photo show.</div>
+    <div class="card-title" style="margin-top:14px;">Text size</div>
+    <div class="period-toggle" id="textSizePicker" style="margin-bottom:0;"></div>
   </div>
   <div class="card">
     <div class="card-title">Daily Goals</div>
@@ -790,9 +795,10 @@
     <div style="font-size:11px;color:var(--muted);margin-top:8px;">Backup saves all data for current profile as a JSON file you can restore later.</div>
   </div>
   <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:var(--muted);">
-    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v4.3</span></div>
-    <div>Updated: 21 Dec 2026</div>
+    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v4.4</span></div>
+    <div>Updated: 23 Dec 2026</div>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
+      <span style="color:var(--accent2);">v4.4</span> · 23 Dec 2026 — Barcode scanner, weekly PDF report, goal alerts, larger text option<br>
       <span style="color:var(--accent2);">v4.3</span> · 21 Dec 2026 — Photo themes with card transparency, history insights, 4-week trends, quick quantities, Recent foods, meal-to-combo shortcut<br>
       <span style="color:var(--accent2);">v3.5</span> · 16 Nov 2026 — Weekly Meal Planner, Day Summary Share Card<br>
       <span style="color:var(--accent2);">v3.4</span> · 16 Nov 2026 — Recipe Builder, 100+ foods, Streaks &amp; Badges<br>
@@ -843,6 +849,7 @@
     <div class="tabs">
       <div class="tab active" id="tab-search" onclick="switchAddTab('search')">Search</div>
       <div class="tab" id="tab-custom" onclick="switchAddTab('custom')">Custom</div>
+      <div class="tab" id="tab-scan" onclick="switchAddTab('scan')">📷 Scan</div>
     </div>
     <div id="add-search">
       <input type="search" id="foodSearch" placeholder="Search food…" oninput="searchFoods()" autocomplete="off">
@@ -866,6 +873,17 @@
         <div class="sel-total"><span class="tcal" id="selCal">0 kcal</span><span class="tmac" id="selMac"></span></div>
         <button class="btn-p" onclick="addFoodToMeal()">Add to Meal</button>
       </div>
+    </div>
+    <div id="add-scan" style="display:none;">
+      <video id="scanVideo" playsinline muted></video>
+      <div id="scanStatus" role="status"></div>
+      <button class="btn-s" onclick="startScan()">Start camera</button>
+      <label for="scanCode">Or type the barcode number</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="scanCode" inputmode="numeric" autocomplete="off" placeholder="e.g. 8901234567890" style="flex:1;min-width:0;">
+        <button class="btn-sm" onclick="lookupTypedBarcode()">Look up</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;">Product data comes from Open Food Facts. Only the barcode number is sent.</div>
     </div>
     <div id="add-custom" style="display:none;">
       <label style="margin-top:0;">Food Name</label>
@@ -1016,6 +1034,9 @@
 <script src="./js/planner-share.js"></script>
 <script src="./js/recipes-streaks.js"></script>
 <script src="./js/copy-and-download.js"></script>
+<script src="./js/barcode.js"></script>
+<script src="./js/goal-alerts.js"></script>
+<script src="./js/weekly-pdf.js"></script>
 <script src="./js/init.js"></script>
 </body>
 </html>
