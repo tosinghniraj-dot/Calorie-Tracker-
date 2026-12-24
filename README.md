@@ -18,7 +18,8 @@ js/               App logic, one file per area (loaded in this order from index.
   insights.js       Smart suggestions, calorie balance, health report
   records.js        Lab/medical records, reset
   theme.js          Colour themes, photo backgrounds, glass transparency, text size
-  backup-reminders.js  Backup & restore, reminders and habits
+  backup.js         Backup and restore, for all profiles or one
+  reminders.js      Reminders and habits
   progress.js       Weight goal, progress charts, weekly report card
   planner-share.js  Weekly meal planner, day summary share card
   recipes-streaks.js  Recipe builder, streaks and badges

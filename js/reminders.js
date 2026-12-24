@@ -1,47 +1,4 @@
-// ── Feature 1: Backup & Restore ───────────────────────────────────────────────
-function backupData(){
-  const data={};
-  for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);
-    if(activeProfile==='default'){
-      if(!key.startsWith('p:'))data[key]=localStorage.getItem(key);
-    }else{
-      const prefix='p:'+activeProfile+':';
-      if(key.startsWith(prefix))data[key]=localStorage.getItem(key);
-    }
-  }
-  const payload=JSON.stringify({version:'3.3',profile:activeProfile,date:today(),data},null,2);
-  const blob=new Blob([payload],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='calorie-backup-'+activeProfile+'-'+today()+'.json';
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
-function handleRestore(input){
-  const file=input.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=function(e){
-    try{
-      const bk=JSON.parse(e.target.result);
-      if(!bk.data||!bk.profile)throw new Error('Invalid backup');
-      const count=Object.keys(bk.data).length;
-      if(!confirm('Restore '+count+' records from backup ('+bk.date+') for profile "'+bk.profile+'"?\nThis will overwrite existing data for that profile.'))return;
-      const known=getProfiles();
-      Object.entries(bk.data).forEach(([k,v])=>localStorage.setItem(k,v));
-      // A main-profile backup replaces the profile list, and other backups don't carry one
-      saveProfiles([...new Set([...known,...getProfiles(),bk.profile])]);
-      activeProfile=bk.profile;
-      applyTheme(localStorage.getItem(pk('theme'))||'default');applyGlassLevel();applyTextSize();
-      loadGoals();loadReminders();renderProfiles();renderDay();renderRecent();updateProfilePill();
-      alert('✅ Restore complete! '+count+' records loaded.');
-    }catch(err){alert('❌ Could not restore: '+err.message);}
-  };
-  reader.readAsText(file);
-  input.value='';
-}
-
-// ── Feature 2: Reminders & Habits ────────────────────────────────────────────
+// ── Reminders & Habits ────────────────────────────────────────────
 function _rfFired(key){return localStorage.getItem(pk('rf_'+key))===today();}
 function _rfMark(key){localStorage.setItem(pk('rf_'+key),today());}
 

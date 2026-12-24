@@ -1,5 +1,5 @@
-const CACHE = 'calorie-tracker-v54';
-const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/history.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup-reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
+const CACHE = 'calorie-tracker-v55';
+const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/history.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup.js','./js/reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

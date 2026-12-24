@@ -200,7 +200,7 @@ function renderShareCard(){
   const footerY=H-36;
   ctx.fillStyle='#1a1f2a';ctx.fillRect(0,footerY,W,36);
   ctx.fillStyle='#44505e';ctx.font='11px system-ui,-apple-system,sans-serif';ctx.textAlign='center';
-  ctx.fillText('Tracked with Calorie Tracker PWA · v4.5',W/2,footerY+22);ctx.textAlign='left';
+  ctx.fillText('Tracked with Calorie Tracker PWA · v4.6',W/2,footerY+22);ctx.textAlign='left';
 }
 function downloadShareCard(){
   const canvas=document.getElementById('shareCanvas');
