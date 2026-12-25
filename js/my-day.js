@@ -36,6 +36,9 @@ function renderMyDay(){
   });
   document.querySelectorAll('#myDayCard .md-extra').forEach(x=>{x.hidden=!!e.tough;});
   const slept=sleepMinutes(e),target=sleepMinutes(t);
+  const bar=document.getElementById('mdSleepBar');
+  bar.hidden=slept===null;
+  if(slept!==null){bar.firstElementChild.style.width=Math.min(100,slept/540*100)+'%';bar.classList.toggle('low',slept<420);}
   document.getElementById('mdSleepNote').textContent=
     slept===null?`Target: ${fmtTime(t.bed)} to ${fmtTime(t.wake)}`
     :slept>=420?`Slept ${fmtSleep(slept)}. Well rested.`
@@ -44,15 +47,22 @@ function renderMyDay(){
 }
 function fmtTime(t){return new Date('2000-01-01T'+t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
 
+const MOVE_ICON={gym:'🏋️',light:'🚶',rest:'😌'},ENERGY_ICON={low:'😫',ok:'🙂',good:'😄'};
+// Seven days as a picture: sleep bars with a 7-hour line, then one row of marks per habit
+function weekGrid(dates){
+  const days=dates.map(getMyDay),slept=days.map(sleepMinutes);
+  const row=(icon,label,cells,summary)=>`<div class="wg-row" role="img" aria-label="${label}: ${summary}"><span title="${label}">${icon}</span>${cells.join('')}</div>`;
+  const dots=(icon,label,k)=>row(icon,label,days.map(e=>`<i class="wg-dot${e[k]?' on':''}"></i>`),days.filter(e=>e[k]).length+' of 7 days');
+  const pics=(icon,label,k,map)=>row(icon,label,days.map(e=>map[e[k]]?`<em>${map[e[k]]}</em>`:'<i class="wg-dot"></i>'),days.map(e=>e[k]||'not logged').join(', '));
+  return`<div class="week-grid">
+    <div class="wg-row wg-sleep" role="img" aria-label="Sleep: ${slept.map(m=>m===null?'not logged':fmtSleep(m)).join(', ')}"><span>😴</span>${slept.map(m=>`<div class="wg-bar">${m===null?'':`<i class="${m<420?'low':''}" style="height:${Math.min(100,m/540*100)}%"></i><small>${(m/60).toFixed(1)}</small>`}</div>`).join('')}</div>
+    <div class="wg-row wg-days"><span></span>${dates.map(d=>`<small${d===today()?' class="now"':''}>${new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'}).slice(0,2)}</small>`).join('')}</div>
+    ${pics('⚡','Energy','energy',ENERGY_ICON)}${pics('🏃','Movement','move',MOVE_ICON)}
+    ${dots('🧼','Morning routine','faceAm')}${dots('🌙','Night face care','faceNight')}${dots('👨‍👩‍👧','Family time','family')}
+  </div>`;
+}
 function renderMyDayWeek(){
-  const days=[];
-  for(let i=0;i<7;i++){const d=new Date(currentDate+'T12:00:00');d.setDate(d.getDate()-i);days.push({d,e:getMyDay(isoDate(d))});}
-  const slept=days.map(x=>sleepMinutes(x.e)).filter(m=>m!==null);
-  const count=f=>days.filter(x=>f(x.e)).length;
-  const move={gym:'🏋️',light:'🚶',rest:'😌'};
-  document.getElementById('mdWeek').innerHTML=`
-    <table class="md-table"><thead><tr><th>Day</th><th>Sleep</th><th>Move</th><th>Face AM</th><th>Night</th><th>Family</th></tr></thead><tbody>
-    ${days.map(({d,e})=>{const m=sleepMinutes(e);return`<tr><td>${d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}${e.tough?' 🌧️':''}</td><td>${m===null?'–':fmtSleep(m)}</td><td>${move[e.move]||'–'}</td><td>${e.faceAm?'✓':'–'}</td><td>${e.faceNight?'✓':'–'}</td><td>${e.family?'✓':'–'}</td></tr>`;}).join('')}
-    </tbody></table>
-    <div class="md-note">Average sleep: ${slept.length?fmtSleep(slept.reduce((a,b)=>a+b,0)/slept.length)+` (${slept.length} logged)`:'not logged yet'} · Night face care: ${count(e=>e.faceNight)} · Gym: ${count(e=>e.move==='gym')} · Rest: ${count(e=>e.move==='rest')}<br>A dash means not logged, not missed.</div>`;
+  const dates=[];
+  for(let i=6;i>=0;i--){const d=new Date(currentDate+'T12:00:00');d.setDate(d.getDate()-i);dates.push(isoDate(d));}
+  document.getElementById('mdWeek').innerHTML=weekGrid(dates)+'<div class="md-note">The line is 7 hours of sleep. An empty circle means not logged, not missed.</div>';
 }

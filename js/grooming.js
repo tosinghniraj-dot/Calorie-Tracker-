@@ -3,36 +3,39 @@
 const groomKey=x=>x.id==='faceAm'||x.id==='faceNight'?x.id:'g_'+x.id;
 const groomEvery=x=>Math.min(365,Math.max(1,parseInt(x.every,10)||1));
 const everyText=n=>n===1?'every day':n===7?'every week':n===30?'every month':'every '+n+' days';
-LIFE_LISTS.groom_routine={one:'habit',fields:[['name','Habit','text'],['every','Repeat every (days): 1 daily, 7 weekly, 30 monthly','number']],statuses:['On','Off'],
+LIFE_LISTS.groom_routine={one:'habit',fields:[['name','Habit','text'],['icon','Picture (one emoji)','text'],['every','Repeat every (days): 1 daily, 7 weekly, 30 monthly','number']],statuses:['On','Off'],
   line:x=>[everyText(groomEvery(x))],after:renderGroom,
-  defaults:[['faceAm','Morning face wash',1,1],['faceNight','Night face care',1,1],['sunscreen','Sunscreen',1,1],['brushNight','Brush teeth at night',1,1],['beard','Beard trim and shape',7,1],
-    ['moisturiser','Moisturiser',1],['floss','Clean between teeth',1],['deodorant','Antiperspirant or deodorant',1],['feet','Foot cream on heels',1],['nails','Cut nails',7],['haircut','Haircut',30],['photos','Hair and skin photos (kept in your gallery)',30]]
-    .map(([id,name,every,on])=>({id,name,every,status:on?'On':'Off'}))};
+  defaults:[['faceAm','Morning routine',1,'🧼',1],['faceNight','Night face care',1,'🌙',1],['brushNight','Brush at night',1,'🪥',1],['feet','Foot cream',1,'🦶',1],['beard','Beard trim',7,'🧔',1],
+    ['moisturiser','Moisturiser',1,'🧴'],['floss','Clean between teeth',1,'🦷'],['deodorant','Antiperspirant',1,'💨'],['nails','Cut nails',7,'✂️'],['haircut','Haircut',30,'💇'],['photos','Hair and skin photos',30,'📸']]
+    .map(([id,name,every,icon,on])=>({id,name,every,icon,status:on?'On':'Off'}))};
 
 function groomDaysAgo(x,limit){ // days since last done, counting back from the day being viewed
   const d=new Date(currentDate+'T12:00:00');
   for(let i=0;i<=limit;i++){if(getMyDay(isoDate(d))[groomKey(x)])return i;d.setDate(d.getDate()-1);}
   return null;
 }
+// pct fills the ring: days done this week for daily habits, time left until due for the others
 function groomStatus(x){
   const every=groomEvery(x);
   if(every===1){
-    let n=0;const d=new Date(currentDate+'T12:00:00');
-    for(let i=0;i<7;i++){if(getMyDay(isoDate(d))[groomKey(x)])n++;d.setDate(d.getDate()-1);}
-    return{text:n+' of the last 7 days'};
+    const d=new Date(currentDate+'T12:00:00'),week=[];
+    for(let i=0;i<7;i++){week.unshift(!!getMyDay(isoDate(d))[groomKey(x)]);d.setDate(d.getDate()-1);}
+    const n=week.filter(Boolean).length;
+    return{week,pct:n/7*100,text:n+' of the last 7 days'};
   }
   const ago=groomDaysAgo(x,every+365);
-  if(ago===null)return{text:everyText(every)+' · not logged yet'};
+  if(ago===null)return{pct:0,text:everyText(every)};
   const left=every-ago;
-  return{text:(ago?'done '+plural(ago,'day')+' ago':'done today')+' · '+(left>0?'due in '+plural(left,'day'):left===0?'due today':plural(-left,'day')+' overdue'),overdue:left<=0};
+  return{pct:Math.max(0,left/every*100),text:left>0?'due in '+plural(left,'day'):left===0?'due today':plural(-left,'day')+' late',overdue:left<=0};
 }
 function overdueGrooming(){return getLifeList('groom_routine').filter(x=>x.status==='On'&&groomStatus(x).overdue);}
 function renderGroom(){
-  const e=getMyDay(currentDate),on=getLifeList('groom_routine').filter(x=>x.status==='On').sort((a,b)=>groomEvery(a)-groomEvery(b));
-  document.getElementById('groomToday').innerHTML=on.map(x=>{
-    const k=groomKey(x),s=groomStatus(x),done=!!e[k];
-    return`<div class="life-row"><div class="life-main"><div class="life-name">${esc(x.name)}</div><div class="life-sub${s.overdue?' overdue':''}">${s.text}</div></div><button class="period-btn groom-btn${done?' active':''}" aria-pressed="${done}" aria-label="${esc(x.name)}" data-md="${k}" onclick="toggleMyDay('${k}',true);renderGroom();renderGoalAlerts()">${done?'✓ Done':'Done'}</button></div>`;
-  }).join('')||'<div class="empty">Turn on a habit below to start</div>';
+  const e=getMyDay(currentDate),on=getLifeList('groom_routine').filter(x=>x.status==='On').sort((a,b)=>groomEvery(a)-groomEvery(b)).map(x=>({x,k:groomKey(x),s:groomStatus(x)}));
+  const todays=on.filter(o=>o.s.week||o.s.overdue||e[o.k]),done=todays.filter(o=>e[o.k]).length;
+  document.getElementById('groomToday').innerHTML=on.length?`
+    <div class="seg-row" role="img" aria-label="${done} of ${todays.length} done">${todays.map((_,i)=>`<i class="${i<done?'on':''}"></i>`).join('')}<b>${done&&done===todays.length?'🎉 All done':done+'/'+todays.length}</b></div>
+    <div class="tiles">${on.map(({x,k,s})=>`<button class="tile${e[k]?' active':''}${s.overdue?' late':''}" aria-pressed="${!!e[k]}" aria-label="${esc(x.name)}, ${s.text}" data-md="${k}" onclick="toggleMyDay('${k}',true);renderGroom();renderGoalAlerts()"><span class="ring" style="--p:${Math.round(s.pct)}"><span>${esc(x.icon||'✨')}</span></span><span class="tile-name">${esc(x.name)}</span>${s.week?`<span class="dots">${s.week.map(d=>`<i class="${d?'on':''}"></i>`).join('')}</span>`:`<small>${s.text}</small>`}</button>`).join('')}</div>`
+    :'<div class="empty">Turn on a habit below to start</div>';
 }
 
 // ── Grooming products (Life tab) ──────────────────────────────────────────────

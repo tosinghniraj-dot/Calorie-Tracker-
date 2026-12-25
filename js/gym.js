@@ -104,10 +104,10 @@ function renderGym(editId){
   const t=today(),log=getList('gym_log').map((e,i)=>({...e,i})),chart=chartFor(gymDay),picks=getPicks(gymDay),tired=isTiredToday();
   const week=weekDates(t),target=+localStorage.getItem(pk('gym_target'))||5;
   const trained=new Set(log.filter(e=>e.date>=week[0]&&e.date<=t).map(e=>e.date)).size;
-  document.getElementById('gymWeek').innerHTML=`This week: <strong>${trained} of ${target}</strong> workout days <select aria-label="Workout days a week" onchange="setGymTarget(this.value)">${[2,3,4,5,6].map(n=>`<option value="${n}"${n===target?' selected':''}>${n} days</option>`).join('')}</select>`;
+  document.getElementById('gymWeek').innerHTML=`<span class="wk" role="img" aria-label="${trained} of ${target} workout days this week">${Array.from({length:Math.max(target,trained)},(_,i)=>`<i class="${i<trained?'on':''}"></i>`).join('')}</span> <strong>${trained}/${target}</strong> this week <select aria-label="Workout days a week" onchange="setGymTarget(this.value)">${[2,3,4,5,6].map(n=>`<option value="${n}"${n===target?' selected':''}>${n} days</option>`).join('')}</select>`;
   document.getElementById('gymDayPicks').innerHTML=Object.entries(GYM_CHART).map(([k,c])=>{
     const last=log.filter(e=>e.day===k).pop();
-    return`<button class="period-btn${k===gymDay?' active':''}" aria-pressed="${k===gymDay}" onclick="pickGymDay('${k}')">${c.icon} ${c.label}<small>${last?daysAgo(last.date):'not yet'}</small></button>`;
+    return`<button class="period-btn${k===gymDay?' active':''}" aria-pressed="${k===gymDay}" onclick="pickGymDay('${k}')"><span class="gym-pic">${c.icon}</span>${c.label}<small>${last?daysAgo(last.date):'not yet'}</small></button>`;
   }).join('');
   document.getElementById('gymToday').innerHTML=`<div class="md-label">${GYM_CHART[gymDay].label} day · ${picks.length} exercises${picks.length<GYM_MIN?` (pick at least ${GYM_MIN})`:''}</div>${tired?'<div class="md-note">Short sleep or low energy today: repeat last time\'s weights, or go lighter.</div>':''}`+
     chart.filter(e=>picks.includes(e.id)).map(ex=>{
@@ -115,9 +115,9 @@ function renderGym(editId){
       const v={...nextTarget(ex,last,GYM_CHART[gymDay].step,tired),...gymDraft[pk(ex.id)]};
       const box=(f,label,step)=>`<label>${label}<input type="number" data-g="${f}" min="0" step="${step}" inputmode="decimal" value="${esc(v[f]??'')}" oninput="draftGym('${ex.id}','${f}',this.value)"></label>`;
       const kgs=past.filter(e=>e.kg).map(e=>e.kg);
-      return`<div class="gym-ex${done.length?' done':''}" id="gx-${ex.id}"><div class="life-name">${done.length?'✅ ':''}${esc(ex.name)}</div>
+      return`<div class="gym-ex${done.length?' done':''}" id="gx-${ex.id}"><div class="life-name">${esc(ex.name)}</div>
         <div class="life-sub">${last?`Last (${shortDate(last.date)}): ${fmtSet(last)}`:`Aim for ${ex.sets}×${ex.lo}–${ex.hi}${ex.unit==='reps'?'':' '+ex.unit}. Start light.`}${kgs.length>1?` · Started ${kgs[0]} kg, best ${Math.max(...kgs)} kg`:''}</div>
-        ${done.map(e=>`<div class="gym-done">${fmtSet(e)} · ~${e.kcal} kcal <button class="del" aria-label="Undo" onclick="delGymSet(${e.i})">✕</button></div>`).join('')||`<div class="gym-nums">${box('sets','Sets',1)}${box('reps',{reps:'Reps',sec:'Seconds',min:'Minutes'}[ex.unit],1)}${ex.unit==='min'?'<input type="hidden" data-g="kg" value="">':box('kg','Weight kg',0.5)}<button class="btn-sm" onclick="saveGymSet('${ex.id}')">Done</button></div>`}</div>`;
+        ${done.map(e=>`<div class="gym-done"><span class="tick on"></span>${fmtSet(e)} · ~${e.kcal} kcal <button class="del" aria-label="Undo" onclick="delGymSet(${e.i})">✕</button></div>`).join('')||`<div class="gym-nums">${box('sets','Sets',1)}${box('reps',{reps:'Reps',sec:'Seconds',min:'Minutes'}[ex.unit],1)}${ex.unit==='min'?'<input type="hidden" data-g="kg" value="">':box('kg','Weight kg',0.5)}<button class="tick" aria-label="Done: ${esc(ex.name)}" onclick="saveGymSet('${ex.id}')"></button></div>`}</div>`;
     }).join('');
   const now=log.filter(e=>e.date===t);
   document.getElementById('gymTotal').textContent=now.length?`Today: ${now.length} exercises · ~${now.reduce((s,e)=>s+e.kcal,0)} kcal · ${Math.round(now.reduce((s,e)=>s+(e.unit==='reps'&&e.kg?e.sets*e.reps*e.kg:0),0)).toLocaleString('en-IN')} kg lifted in total`:'';

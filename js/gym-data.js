@@ -13,7 +13,7 @@ Pec deck machine|i|10-15
 Dumbbell fly|i|10-15
 Chest dips|c|6-12
 Dumbbell pullover|i|10-12`},
-  back:{label:'Back',icon:'🔙',step:2.5,list:`Lat pulldown|c|8-12
+  back:{label:'Back',icon:'🚣',step:2.5,list:`Lat pulldown|c|8-12
 Seated cable row|c|8-12
 One-arm dumbbell row|c|8-12
 Face pull|i|12-15
@@ -25,7 +25,7 @@ Assisted pull-ups|c|6-12
 T-bar row|c|8-12
 Chest-supported row|c|8-12
 Straight-arm pulldown|i|10-15`},
-  shoulders:{label:'Shoulders',icon:'🔝',step:2.5,list:`Dumbbell shoulder press|c|8-12
+  shoulders:{label:'Shoulders',icon:'🤸',step:2.5,list:`Dumbbell shoulder press|c|8-12
 Lateral raise|i|10-15
 Rear delt fly|i|12-15
 Front raise|i|10-15
@@ -61,7 +61,7 @@ Bulgarian split squat|c|8-12
 Hip thrust|c|8-12
 Hack squat|c|8-12
 Seated calf raise|i|12-20`},
-  core:{label:'Core',icon:'🎯',step:2.5,list:`Plank|i|20-60|sec
+  core:{label:'Core',icon:'🧘',step:2.5,list:`Plank|i|20-60|sec
 Dead bug|i|8-12
 Cable crunch|i|10-15
 Hanging knee raise|i|8-15

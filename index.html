@@ -176,20 +176,21 @@
       <label>Woke at<input type="time" id="mdWake" onchange="saveMyDayField('wake',this.value)"></label>
       <label>Awake (min)<input type="number" id="mdAwake" min="0" max="600" inputmode="numeric" placeholder="0" onchange="saveAwake(this.value)"></label>
     </div>
+    <div class="sleep-bar" id="mdSleepBar" hidden><i></i></div>
     <div class="md-note" id="mdSleepNote" role="status"></div>
     <div class="md-extra">
       <div class="md-label">Energy</div>
-      <div class="period-toggle"><button class="period-btn" data-md="energy:low" onclick="toggleMyDay('energy','low')">Low</button><button class="period-btn" data-md="energy:ok" onclick="toggleMyDay('energy','ok')">OK</button><button class="period-btn" data-md="energy:good" onclick="toggleMyDay('energy','good')">Good</button></div>
+      <div class="tiles"><button class="tile" data-md="energy:low" onclick="toggleMyDay('energy','low')"><span class="ring"><span>😫</span></span><span class="tile-name">Low</span></button><button class="tile" data-md="energy:ok" onclick="toggleMyDay('energy','ok')"><span class="ring"><span>🙂</span></span><span class="tile-name">OK</span></button><button class="tile" data-md="energy:good" onclick="toggleMyDay('energy','good')"><span class="ring"><span>😄</span></span><span class="tile-name">Good</span></button></div>
       <div class="md-label">Movement</div>
-      <div class="period-toggle"><button class="period-btn" data-md="move:gym" onclick="toggleMyDay('move','gym')">🏋️ Gym</button><button class="period-btn" data-md="move:light" onclick="toggleMyDay('move','light')">🚶 Light</button><button class="period-btn" data-md="move:rest" onclick="toggleMyDay('move','rest')">😌 Rest</button></div>
+      <div class="tiles"><button class="tile" data-md="move:gym" onclick="toggleMyDay('move','gym')"><span class="ring"><span>🏋️</span></span><span class="tile-name">Gym</span></button><button class="tile" data-md="move:light" onclick="toggleMyDay('move','light')"><span class="ring"><span>🚶</span></span><span class="tile-name">Light</span></button><button class="tile" data-md="move:rest" onclick="toggleMyDay('move','rest')"><span class="ring"><span>😌</span></span><span class="tile-name">Rest</span></button></div>
     </div>
     <div class="md-label">Done today</div>
-    <div class="period-toggle">
-      <button class="period-btn md-extra" data-md="faceAm" onclick="toggleMyDay('faceAm',true)">☀️ Morning face wash</button>
-      <button class="period-btn" data-md="faceNight" onclick="toggleMyDay('faceNight',true)">🌙 Night face care</button>
-      <button class="period-btn" data-md="family" onclick="toggleMyDay('family',true)">👨‍👩‍👧 Family time</button>
+    <div class="tiles">
+      <button class="tile md-extra" data-md="faceAm" onclick="toggleMyDay('faceAm',true)"><span class="ring"><span>🧼</span></span><span class="tile-name">Morning routine</span></button>
+      <button class="tile" data-md="faceNight" onclick="toggleMyDay('faceNight',true)"><span class="ring"><span>🌙</span></span><span class="tile-name">Night face care</span></button>
+      <button class="tile" data-md="family" onclick="toggleMyDay('family',true)"><span class="ring"><span>👨‍👩‍👧</span></span><span class="tile-name">Family time</span></button>
     </div>
-    <details><summary>Last 7 days and sleep target</summary>
+    <details><summary>📊 Last 7 days and sleep target</summary>
       <div id="mdWeek"></div>
       <div class="md-times">
         <label>Target bedtime<input type="time" id="mdTargetBed" onchange="saveSleepTarget()"></label>
@@ -768,7 +769,7 @@
       <label>Focused hours<input type="number" id="wdFocus" min="0" max="16" step="0.5" inputmode="decimal" placeholder="0" onchange="saveFocus(this.value)"></label>
     </div>
     <div class="md-label">Before leaving</div>
-    <div class="period-toggle"><button class="period-btn" data-md="shutDeadlines" onclick="toggleMyDay('shutDeadlines',true)">Deadlines checked</button><button class="period-btn" data-md="shutTop3" onclick="toggleMyDay('shutTop3',true)">Tomorrow's top 3 set</button><button class="period-btn" data-md="shutMessages" onclick="toggleMyDay('shutMessages',true)">Messages and handover done</button></div>
+    <div class="tiles"><button class="tile" data-md="shutDeadlines" onclick="toggleMyDay('shutDeadlines',true)"><span class="ring"><span>📅</span></span><span class="tile-name">Deadlines checked</span></button><button class="tile" data-md="shutTop3" onclick="toggleMyDay('shutTop3',true)"><span class="ring"><span>📝</span></span><span class="tile-name">Tomorrow's top 3</span></button><button class="tile" data-md="shutMessages" onclick="toggleMyDay('shutMessages',true)"><span class="ring"><span>💬</span></span><span class="tile-name">Messages and handover</span></button></div>
     <div class="md-note">Focused hours means client work and reviews, not calls or app building.</div>
   </div>
   <div class="card">
@@ -779,7 +780,7 @@
     <div class="card-title">🧼 Grooming Routine · <span class="life-date"></span></div>
     <div id="groomToday"></div>
     <details><summary>📋 Choose, edit or add habits</summary>
-      <div class="md-note">Start with a few and add one at a time. Tap On or Off to change your routine.</div>
+      <div class="md-note">Start with a few and add one at a time. Use the switch to change your routine.</div>
       <div id="list-groom_routine"></div>
     </details>
   </div>

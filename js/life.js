@@ -4,7 +4,7 @@
 const LIFE_LISTS={
   life_goals:{one:'goal',fields:[['name','Goal','text'],['target','Target','text'],['due','By','date'],['note','Progress note','text']],statuses:['Active','Paused','Done'],
     line:x=>[x.target,x.due&&'by '+shortDateY(x.due)]},
-  followups:{one:'follow-up',fields:[['name','What','text'],['due','Due','date'],['note','Note','text']],statuses:['To do','Done'],
+  followups:{one:'follow-up',tick:true,fields:[['name','What','text'],['due','Due','date'],['note','Note','text']],statuses:['To do','Done'],
     line:x=>[x.due&&(x.status==='To do'&&x.due<today()?'overdue since ':'due ')+shortDateY(x.due)]},
 };
 const shortDateY=ds=>new Date(ds+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
@@ -16,8 +16,8 @@ function renderLifeList(k,edit=-1){
   const finished=x=>x.status===cfg.statuses[cfg.statuses.length-1];
   const rows=list.map((x,i)=>({x,i})).sort((a,b)=>finished(a.x)-finished(b.x)||(a.x.due||'9').localeCompare(b.x.due||'9'));
   document.getElementById('list-'+k).innerHTML=
-    (rows.map(({x,i})=>`<div class="life-row${finished(x)?' finished':''}"><div class="life-main"><div class="life-name">${esc(x.name)}</div><div class="life-sub">${[...cfg.line(x),x.note].filter(Boolean).map(esc).join(' · ')}</div></div>
-      <button class="btn-sm" onclick="cycleLifeStatus('${k}',${i})" title="Tap to change">${esc(x.status)}</button><button class="life-icon" aria-label="Edit" onclick="renderLifeList('${k}',${i})">✏️</button><button class="life-icon" aria-label="Delete" onclick="delLifeItem('${k}',${i})">✕</button></div>`).join('')||`<div class="empty">No ${cfg.one}s yet</div>`)+
+    (rows.map(({x,i})=>`<div class="life-row${finished(x)?' finished':''}">${cfg.tick?`<button class="tick${finished(x)?' on':''}" aria-pressed="${finished(x)}" aria-label="Done: ${esc(x.name)}" onclick="cycleLifeStatus('${k}',${i})"></button>`:x.icon?`<span class="life-pic">${esc(x.icon)}</span>`:''}<div class="life-main"><div class="life-name">${esc(x.name)}</div><div class="life-sub">${[...cfg.line(x),x.note].filter(Boolean).map(esc).join(' · ')}</div></div>
+      ${cfg.statuses.length===2&&cfg.statuses[0]==='On'?`<label class="toggle"><input type="checkbox" aria-label="${esc(x.name)}"${x.status==='On'?' checked':''} onchange="cycleLifeStatus('${k}',${i})"><span class="tslider"></span></label>`:cfg.tick?'':`<button class="btn-sm" onclick="cycleLifeStatus('${k}',${i})" title="Tap to change">${esc(x.status)}</button>`}<button class="life-icon" aria-label="Edit" onclick="renderLifeList('${k}',${i})">✏️</button><button class="life-icon" aria-label="Delete" onclick="delLifeItem('${k}',${i})">✕</button></div>`).join('')||`<div class="empty">No ${cfg.one}s yet</div>`)+
     `<details class="life-form"${edit>=0?' open':''}><summary>${edit>=0?'Edit':'+ Add'} ${cfg.one}</summary>
       ${cfg.fields.map(([f,label,type])=>`<label>${label}<input type="${type}" data-f="${f}" maxlength="200" value="${esc(cur[f]||'')}"></label>`).join('')}
       <button class="btn-p" onclick="saveLifeItem('${k}',${edit})">Save</button></details>`;
@@ -82,34 +82,33 @@ function getWeekStats(dates){
   const cals=dates.map(d=>{const x=getDayData(d);return['breakfast','lunch','dinner','extra','fullday'].flatMap(m=>x[m]||[]).reduce((s,i)=>s+i.cal,0);}).filter(c=>c>0);
   const kg=getWeightLog().filter(e=>e.date>=dates[0]&&e.date<=dates[6]);
   const sleeps=days.map(sleepMinutes).filter(m=>m!==null);
-  return{sleep:avgOf(sleeps),sleepN:sleeps.length,low:count(e=>e.energy==='low'),good:count(e=>e.energy==='good'),
-    gym:count(e=>e.move==='gym'),light:count(e=>e.move==='light'),rest:count(e=>e.move==='rest'),
-    faceAm:count(e=>e.faceAm),faceNight:count(e=>e.faceNight),family:count(e=>e.family),tough:count(e=>e.tough),
+  return{sleep:avgOf(sleeps),gym:count(e=>e.move==='gym'),
+    family:count(e=>e.family),tough:count(e=>e.tough),
     officeIn:avgOf(mins('officeIn')),officeOut:avgOf(mins('officeOut')),focus:days.reduce((s,e)=>s+(e.focus||0),0),
-    cal:avgOf(cals),calN:cals.length,kg:kg.length>1?Math.round((kg[kg.length-1].kg-kg[0].kg)*10)/10:null};
+    cal:avgOf(cals),kg:kg.length>1?Math.round((kg[kg.length-1].kg-kg[0].kg)*10)/10:null};
 }
 const minsToTime=m=>fmtTime(String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m)%60).padStart(2,'0'));
 function renderReview(){
   const dates=weekDates(reviewDate),s=getWeekStats(dates),r=getReview(dates[0]);
   const prev=new Date(dates[0]+'T12:00:00');prev.setDate(prev.getDate()-7);
   const lastNext=getReview(isoDate(prev)).next;
-  const none='not logged',rows=[
-    ['😴 Average sleep',s.sleep===null?none:`${fmtSleep(s.sleep)} (${plural(s.sleepN,'night')})`],
-    ['⚡ Energy',s.good||s.low?`${s.good} good, ${s.low} low`:none],
-    ['🏋️ Movement',s.gym||s.light||s.rest?`${s.gym} gym, ${s.light} light, ${s.rest} rest`:none],
-    ['🧼 Face care',s.faceAm||s.faceNight?`${plural(s.faceNight,'night')}, ${plural(s.faceAm,'morning')}`:none],
-    ['👨‍👩‍👧 Family time',s.family?plural(s.family,'day'):none],
-    ['💼 Office',s.officeIn===null&&s.officeOut===null?none:[s.officeIn!==null&&'in '+minsToTime(s.officeIn),s.officeOut!==null&&'out '+minsToTime(s.officeOut)].filter(Boolean).join(', ')+' (average)'],
-    ['🎯 Focused work',s.focus?plural(s.focus,'hour'):none],
-    ['🍽️ Average calories',s.cal===null?none:`${Math.round(s.cal)} kcal (${plural(s.calN,'day')})`],
-    ['⚖️ Weight change',s.kg===null?'needs 2 weigh-ins':(s.kg>0?'+':'')+s.kg+' kg'],
+  const tiles=[
+    ['😴',s.sleep===null?'–':fmtSleep(s.sleep),'average sleep'],
+    ['🏋️',s.gym,'gym days'],
+    ['🎯',s.focus?s.focus+' h':'–','focused work'],
+    ['🟢',s.officeIn===null?'–':minsToTime(s.officeIn),'reached office'],
+    ['🔴',s.officeOut===null?'–':minsToTime(s.officeOut),'left office'],
+    ['🍽️',s.cal===null?'–':Math.round(s.cal),'kcal a day'],
+    ['⚖️',s.kg===null?'–':(s.kg>0?'+':'')+s.kg+' kg','weight change'],
+    ['👨‍👩‍👧',s.family,'family days'],
+    ['🌧️',s.tough,'tough days'],
   ];
-  if(s.tough)rows.push(['🌧️ Tough days',s.tough]);
   document.getElementById('reviewBody').innerHTML=`
     <div class="life-week"><button class="nav-btn" aria-label="Previous week" onclick="moveReview(-1)">‹</button><strong>${shortDate(dates[0])} – ${shortDate(dates[6])}</strong><button class="nav-btn" aria-label="Next week" onclick="moveReview(1)"${dates[6]>=today()?' disabled':''}>›</button></div>
     ${lastNext?`<div class="md-note">Last week's next step: <strong>${esc(lastNext)}</strong></div>`:''}
-    ${rows.map(([a,b])=>`<div class="stat-row"><span>${a}</span><span class="life-val">${b}</span></div>`).join('')}
-    <div class="life-form">${[['win','One win'],['problem','One problem'],['next','One next step']].map(([f,l])=>`<label>${l}<textarea rows="2" maxlength="500" onchange="saveReview('${f}',this.value)">${esc(r[f]||'')}</textarea></label>`).join('')}</div>`;
+    ${weekGrid(dates)}
+    <div class="stat-tiles">${tiles.map(([i,v,l])=>`<div><span>${i}</span><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+    <div class="life-form">${[['win','🏆 One win'],['problem','🧩 One problem'],['next','👣 One next step']].map(([f,l])=>`<label>${l}<textarea rows="2" maxlength="500" onchange="saveReview('${f}',this.value)">${esc(r[f]||'')}</textarea></label>`).join('')}</div>`;
 }
 
 function renderLife(){
