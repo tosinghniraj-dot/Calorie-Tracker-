@@ -6,7 +6,7 @@ function renderCopyYesterdayBanner(){
   const hasToday=['breakfast','lunch','dinner','extra','fullday'].some(m=>(tData[m]||[]).length>0);
   if(hasToday){banner.style.display='none';return;}
   const yest=new Date();yest.setDate(yest.getDate()-1);
-  const yd=yest.toISOString().slice(0,10);
+  const yd=isoDate(yest);
   const yData=getDayData(yd);
   const hasYest=['breakfast','lunch','dinner','extra'].some(m=>(yData[m]||[]).length>0);
   banner.style.display=hasYest?'':'none';
@@ -17,7 +17,7 @@ function copyMealFromPrev(meal){
   let found=null;
   for(let i=1;i<=7;i++){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     const items=getDayData(ds)[meal]||[];
     if(items.length>0){found={ds,items};break;}
   }
@@ -34,7 +34,7 @@ function copyMealFromPrev(meal){
 function copyAllFromYesterday(){
   if(currentDate!==today())return;
   const yest=new Date();yest.setDate(yest.getDate()-1);
-  const yd=yest.toISOString().slice(0,10);
+  const yd=isoDate(yest);
   const yData=getDayData(yd);
   const tData=getDayData(currentDate);
   let count=0;
@@ -69,7 +69,7 @@ function renderWeeklyChart(){
   const days=[];
   for(let i=6;i>=0;i--){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     const data=getDayData(ds);
     let cal=0;
     ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(it=>{cal+=it.cal;}));

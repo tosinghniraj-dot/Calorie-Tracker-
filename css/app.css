@@ -295,3 +295,20 @@ body.glass-mode .goal-alert{background:rgba(0,0,0,var(--glass-a,0.58));backdrop-
 /* ── Barcode scanner ── */
 #scanVideo{display:none;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#000;}
 #scanStatus{font-size:13px;text-align:center;margin-top:10px;min-height:18px;}
+/* ── My Day ── */
+button.period-btn{font-family:inherit;}
+#myDayCard .period-toggle{margin-bottom:10px;}
+#myDayCard .period-btn{font-size:12px;padding:10px 6px;}
+.md-tough{flex:none!important;}
+.md-label{font-size:12px;font-weight:600;margin:12px 0 6px;}
+.md-times{display:flex;flex-wrap:wrap;gap:8px;}
+.md-times label{flex:1 1 112px;margin:0;font-size:11px;color:var(--text);opacity:.85;}
+.md-times label:nth-child(3){flex-basis:60px;}
+.md-times input{margin-top:4px;padding:10px 6px;font-size:13px;}
+.md-note{font-size:12px;color:var(--text);opacity:.85;line-height:1.5;margin:8px 0;}
+#myDayCard summary{font-size:12px;cursor:pointer;padding:8px 0;}
+.md-table{width:100%;border-collapse:collapse;font-size:12px;text-align:center;}
+.md-table th{font-size:10px;font-weight:600;padding:4px 2px;}
+.md-table td{padding:6px 2px;border-top:1px solid var(--border);}
+.md-table td:first-child,.md-table th:first-child{text-align:left;}
+#myDayCard .period-btn:not(.active){color:var(--text);}

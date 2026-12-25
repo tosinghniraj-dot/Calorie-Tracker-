@@ -1,7 +1,9 @@
 // ── State ─────────────────────────────────────────────────────────────────────
 let activeProfile='default';
 function pk(k){return activeProfile==='default'?k:`p:${activeProfile}:${k}`;}
-const today=()=>new Date().toISOString().slice(0,10);
+// Calendar date where the user is; toISOString alone gives the UTC date, which is yesterday until 5:30 am in India
+const isoDate=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const today=()=>isoDate(new Date());
 let currentDate=today();
 let currentMeal='breakfast';
 let selFood=null;

@@ -27,6 +27,7 @@ js/               App logic, one file per area (loaded in this order from index.
   barcode.js        Barcode scanner and Open Food Facts lookup
   goal-alerts.js    Protein and calorie nudges on the Today tab
   weekly-pdf.js     Weekly report PDF for a doctor or dietitian
+  my-day.js         My Day card: sleep, movement, face care, family time
   init.js           App start-up (always loaded last)
 js/vendor/        Third-party code: ZXing barcode reader (Apache 2.0), used where the browser has no built-in one
 sw.js             Service worker: cache name and the list of files cached for offline use
@@ -40,6 +41,9 @@ Scripts are plain (non-module) files that share one global scope, so the order i
 - When you add a file under `js/` or `css/`, add it to the `ASSETS` list in `sw.js` and bump the `CACHE` version, so phones pick up the change.
 - Keep new features in the file for their area; create a new file for a new area and add it to `index.html`.
 - Storage keys are namespaced per profile through `pk()` in `js/core.js`.
+
+- Get dates from `today()` or `isoDate(d)`, never `toISOString()` on the current time, which is the UTC day.
+- Run `node tests/my-day.test.js` after changing dates or sleep.
 
 ## Deployment
 

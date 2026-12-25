@@ -38,9 +38,13 @@ function init(){
   scheduleTimedNotifs();
   syncSettingsToCache();
   registerPeriodicSync();
+  let lastToday=today();
   // Run all checks when user opens/returns to app (page becomes visible)
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'){
+      // Left open overnight: move on to the new day unless the user was viewing another date
+      const t=today();
+      if(t!==lastToday){if(currentDate===lastToday)currentDate=t;lastToday=t;renderDay();}
       renderGoalAlerts();
       checkReminders();
       checkWaterReminder();

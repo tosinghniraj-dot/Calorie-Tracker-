@@ -127,7 +127,7 @@ function computeStreak(checkFn){
   let streak=0;
   for(let i=1;i<=365;i++){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     if(checkFn(ds))streak++;else break;
   }
   return streak;

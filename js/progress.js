@@ -20,7 +20,7 @@ function renderWeightGoal(){
   let totalBal=0,loggedDays=0;
   for(let i=1;i<=14;i++){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     const data=getDayData(ds);
     let cal=0;
     ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(it=>cal+=it.cal));
@@ -70,7 +70,7 @@ function renderMacroCharts(days){
   const n=typeof days==='number'?days:7;
   for(let i=n-1;i>=0;i--){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     const data=getDayData(ds);
     let p=0,c=0,f=0;
     ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(it=>{p+=(it.p||0);c+=(it.c||0);f+=(it.f||0);}));
@@ -108,7 +108,7 @@ function getWeeklyReportStats(){
   const dayScores=[];
   for(let i=6;i>=0;i--){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     const data=getDayData(ds);
     let cal=0;
     const hasLog=['breakfast','lunch','dinner','extra','fullday'].some(m=>(data[m]||[]).length>0);

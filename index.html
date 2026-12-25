@@ -164,6 +164,40 @@
     </button>
   </div>
 
+  <!-- My Day (left out of the Save as JPG image) -->
+  <div class="card" id="myDayCard" data-html2canvas-ignore>
+    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span>🌿 My Day</span>
+      <button class="period-btn md-tough" data-md="tough" onclick="toggleMyDay('tough',true)">🌧️ Tough day</button>
+    </div>
+    <div class="md-label">Last night's sleep</div>
+    <div class="md-times">
+      <label>Slept at<input type="time" id="mdBed" onchange="saveMyDayField('bed',this.value)"></label>
+      <label>Woke at<input type="time" id="mdWake" onchange="saveMyDayField('wake',this.value)"></label>
+      <label>Awake (min)<input type="number" id="mdAwake" min="0" max="600" inputmode="numeric" placeholder="0" onchange="saveAwake(this.value)"></label>
+    </div>
+    <div class="md-note" id="mdSleepNote" role="status"></div>
+    <div class="md-extra">
+      <div class="md-label">Energy</div>
+      <div class="period-toggle"><button class="period-btn" data-md="energy:low" onclick="toggleMyDay('energy','low')">Low</button><button class="period-btn" data-md="energy:ok" onclick="toggleMyDay('energy','ok')">OK</button><button class="period-btn" data-md="energy:good" onclick="toggleMyDay('energy','good')">Good</button></div>
+      <div class="md-label">Movement</div>
+      <div class="period-toggle"><button class="period-btn" data-md="move:gym" onclick="toggleMyDay('move','gym')">🏋️ Gym</button><button class="period-btn" data-md="move:light" onclick="toggleMyDay('move','light')">🚶 Light</button><button class="period-btn" data-md="move:rest" onclick="toggleMyDay('move','rest')">😌 Rest</button></div>
+    </div>
+    <div class="md-label">Done today</div>
+    <div class="period-toggle">
+      <button class="period-btn md-extra" data-md="faceAm" onclick="toggleMyDay('faceAm',true)">☀️ Morning face wash</button>
+      <button class="period-btn" data-md="faceNight" onclick="toggleMyDay('faceNight',true)">🌙 Night face care</button>
+      <button class="period-btn" data-md="family" onclick="toggleMyDay('family',true)">👨‍👩‍👧 Family time</button>
+    </div>
+    <details><summary>Last 7 days and sleep target</summary>
+      <div id="mdWeek"></div>
+      <div class="md-times">
+        <label>Target bedtime<input type="time" id="mdTargetBed" onchange="saveSleepTarget()"></label>
+        <label>Target wake-up<input type="time" id="mdTargetWake" onchange="saveSleepTarget()"></label>
+      </div>
+    </details>
+  </div>
+
   <div id="fastingFoodsSection" style="display:none;">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -796,9 +830,10 @@
     <div style="font-size:11px;color:var(--muted);margin-top:8px;">Changing phones? Tap Backup all profiles, send the file to the new phone, then tap Restore Backup there. The file holds health data and is not locked, so keep it private.</div>
   </div>
   <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:var(--muted);">
-    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v4.6</span></div>
-    <div>Updated: 24 Dec 2026</div>
+    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v4.7</span></div>
+    <div>Updated: 25 Dec 2026</div>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
+      <span style="color:var(--accent2);">v4.7</span> · 25 Dec 2026 — My Day: sleep, movement, face care, family time. The day now changes at midnight<br>
       <span style="color:var(--accent2);">v4.6</span> · 24 Dec 2026 — One backup file for all profiles<br>
       <span style="color:var(--accent2);">v4.5</span> · 23 Dec 2026 — Daily PDF fixed, restored profiles now appear in the profile list<br>
       <span style="color:var(--accent2);">v4.4</span> · 23 Dec 2026 — Barcode scanner, weekly PDF report, goal alerts, larger text option<br>
@@ -1041,6 +1076,7 @@
 <script src="./js/barcode.js"></script>
 <script src="./js/goal-alerts.js"></script>
 <script src="./js/weekly-pdf.js"></script>
+<script src="./js/my-day.js"></script>
 <script src="./js/init.js"></script>
 </body>
 </html>

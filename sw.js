@@ -1,5 +1,6 @@
-const CACHE = 'calorie-tracker-v55';
-const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/history.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup.js','./js/reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
+const CACHE = 'calorie-tracker-v56';
+const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/history.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup.js','./js/reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/my-day.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
+const localDate = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -54,14 +55,14 @@ async function swFiredToday(key){
     const r=await c.match('/'+key);
     if(!r)return false;
     const d=await r.json();
-    return d.date===new Date().toISOString().slice(0,10);
+    return d.date===localDate();
   }catch(e){return false;}
 }
 
 async function swMarkFired(key){
   try{
     const c=await caches.open('ct-fired');
-    await c.put('/'+key,new Response(JSON.stringify({date:new Date().toISOString().slice(0,10)}),{headers:{'Content-Type':'application/json'}}));
+    await c.put('/'+key,new Response(JSON.stringify({date:localDate()}),{headers:{'Content-Type':'application/json'}}));
   }catch(e){}
 }
 

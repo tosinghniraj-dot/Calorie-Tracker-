@@ -9,7 +9,7 @@ function renderPlannerDays(){
   let html='';
   for(let i=0;i<7;i++){
     const d=new Date();d.setDate(d.getDate()+i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     const pd=getPlanData(ds);
     const cal=[...pd.breakfast,...pd.lunch,...pd.dinner,...pd.extra].reduce((s,x)=>s+x.cal,0);
     const sel=ds===plannerDate;
@@ -200,7 +200,7 @@ function renderShareCard(){
   const footerY=H-36;
   ctx.fillStyle='#1a1f2a';ctx.fillRect(0,footerY,W,36);
   ctx.fillStyle='#44505e';ctx.font='11px system-ui,-apple-system,sans-serif';ctx.textAlign='center';
-  ctx.fillText('Tracked with Calorie Tracker PWA · v4.6',W/2,footerY+22);ctx.textAlign='left';
+  ctx.fillText('Tracked with Calorie Tracker PWA · v4.7',W/2,footerY+22);ctx.textAlign='left';
 }
 function downloadShareCard(){
   const canvas=document.getElementById('shareCanvas');

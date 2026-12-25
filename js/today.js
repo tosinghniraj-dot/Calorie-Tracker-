@@ -7,7 +7,7 @@ function renderDay(){
   renderDateStrip7();
   renderFullDayModeUI();renderMeals();renderTotals();renderWaterGlasses();renderFastingBanner();
   renderSuggestions();renderCalBalance();renderStreaks();renderWeeklyChart();
-  renderCopyYesterdayBanner();
+  renderCopyYesterdayBanner();renderMyDay();
 }
 function fmt(d){const o=new Date(d+'T00:00:00');return o.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
 function renderDateStrip7(){
@@ -15,7 +15,7 @@ function renderDateStrip7(){
   const t=today();const chips=[];
   for(let i=6;i>=0;i--){
     const d=new Date();d.setDate(d.getDate()-i);
-    const ds=d.toISOString().slice(0,10);
+    const ds=isoDate(d);
     const dayName=d.toLocaleDateString('en-IN',{weekday:'short'}).slice(0,3);
     const dayNum=d.getDate();
     const isToday=ds===t,isSel=ds===currentDate;
