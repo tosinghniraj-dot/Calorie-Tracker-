@@ -16,7 +16,7 @@ function getGoalAlerts(hour){
   return alerts.filter(a=>localStorage.getItem(pk('alert_off_'+a.id))!==today());
 }
 function renderGoalAlerts(){
-  document.getElementById('goalAlerts').innerHTML=getGoalAlerts(new Date().getHours()).map(a=>`<div class="goal-alert"><span class="ga-icon">${a.icon}</span><div class="ga-body"><div class="ga-title">${a.title}</div><div class="ga-text">${a.text}</div></div><button class="ga-close" onclick="dismissGoalAlert('${a.id}')" aria-label="Hide for today">×</button></div>`).join('');
+  document.getElementById('goalAlerts').innerHTML=[...getGoalAlerts(new Date().getHours()),...getLifeAlerts()].map(a=>`<div class="goal-alert"${a.private?' data-html2canvas-ignore':''}><span class="ga-icon">${a.icon}</span><div class="ga-body"><div class="ga-title">${a.title}</div><div class="ga-text">${a.text}</div></div><button class="ga-close" onclick="dismissGoalAlert('${a.id}')" aria-label="Hide for today">×</button></div>`).join('');
 }
 function dismissGoalAlert(id){
   localStorage.setItem(pk('alert_off_'+id),today());

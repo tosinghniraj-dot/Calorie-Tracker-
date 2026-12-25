@@ -61,7 +61,7 @@ function renderBodyLogs(){
   const tb=localStorage.getItem(pk('target_bmi'))||'';
   if(document.getElementById('heightInput'))document.getElementById('heightInput').value=h;
   if(document.getElementById('targetBMI'))document.getElementById('targetBMI').value=tb;
-  renderBMI();renderWeightGoal();
+  renderBMI();renderWeightGoal();renderWaist();
 }
 
 // ── Exercise ──────────────────────────────────────────────────────────────────

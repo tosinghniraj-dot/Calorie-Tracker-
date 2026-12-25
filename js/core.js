@@ -41,6 +41,10 @@ function addWaterCustom(inputId){
   localStorage.setItem(pk('water_last_log'),Date.now().toString());
   el.value='';
 }
+// Lists typed in by the user; names must go through esc() before innerHTML
+function getList(k){return JSON.parse(localStorage.getItem(pk(k))||'[]');}
+function saveList(k,l){localStorage.setItem(pk(k),JSON.stringify(l));showSaveDot();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');}
 function getProfiles(){return JSON.parse(localStorage.getItem('profiles')||'["default"]');}
 function saveProfiles(p){localStorage.setItem('profiles',JSON.stringify(p));}
 function getWeightLog(){return JSON.parse(localStorage.getItem(pk('weight_log'))||'[]');}
@@ -67,6 +71,7 @@ function switchMainTab(t){
   if(t==='history')renderHistory();
   if(t==='body'){renderWeightChart();renderBodyLogs();}
   if(t==='meals')renderCombos();
+  if(t==='life')renderLife();
   if(t==='settings')renderThemeRow();
 }
 function switchBodySub(s){
@@ -77,7 +82,7 @@ function switchBodySub(s){
   ids.forEach(id=>{const el=document.getElementById('body-'+id);if(el)el.style.display=id===s?'':'none';});
   if(s==='water')renderWater();
   if(s==='weight'){renderWeightChart();renderBodyLogs();}
-  if(s==='exercise')renderExerciseList();
+  if(s==='exercise'){renderExerciseList();renderGym();}
   if(s==='sugar'){renderSugarTable();document.getElementById('foodSugarToday').textContent=getTodaySugar()+'g';}
   if(s==='bp')renderBPTable();
   if(s==='fat')renderFatTable();

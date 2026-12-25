@@ -53,7 +53,7 @@ function handleRestore(input){
       const bk=JSON.parse(e.target.result);
       if(!bk.data||!bk.profile)throw new Error('this is not a Calorie Tracker backup.');
       const summary=describeBackup(bk);
-      if(!confirm('Restore backup from '+bk.date+'?\n\n'+summary+'\n\nFor these profiles, the file replaces the weight and health logs, recipes, settings, and the meals and My Day entries on the same days. Other days stay.'))return;
+      if(!confirm('Restore backup from '+bk.date+'?\n\n'+summary+'\n\nFor these profiles, the file replaces the weight and health logs, recipes, goals, products, settings, and the meals and My Day entries on the same days. Other days stay.'))return;
       // The file may hold a different profile list, so keep the profiles already on this device
       const profiles=[...new Set([...getProfiles(),...JSON.parse(bk.data.profiles||'[]'),bk.profile])];
       writeBackupRecords({...bk.data,profiles:JSON.stringify(profiles)});

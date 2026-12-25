@@ -1,4 +1,4 @@
-// ── My Day (Today tab): sleep, movement, grooming, family ─────────────────────
+// ── My Day (Today tab), and the Work day card on the Life tab ─────────────────
 function getMyDay(d){return JSON.parse(localStorage.getItem(pk('myday:'+d))||'{}');}
 function getSleepTarget(){return JSON.parse(localStorage.getItem(pk('sleep_target'))||'{"bed":"23:00","wake":"06:00"}');}
 
@@ -19,6 +19,7 @@ function saveMyDayField(key,val){
 }
 function toggleMyDay(key,val){saveMyDayField(key,getMyDay(currentDate)[key]===val?null:val);}
 function saveAwake(v){const n=parseInt(v,10);saveMyDayField('awake',n>0?Math.min(n,600):null);}
+function saveFocus(v){const n=parseFloat(v);saveMyDayField('focus',n>0?Math.min(n,16):null);}
 function saveSleepTarget(){
   const bed=document.getElementById('mdTargetBed').value,wake=document.getElementById('mdTargetWake').value;
   if(bed&&wake)localStorage.setItem(pk('sleep_target'),JSON.stringify({bed,wake}));
@@ -27,8 +28,8 @@ function saveSleepTarget(){
 
 function renderMyDay(){
   const e=getMyDay(currentDate),t=getSleepTarget();
-  Object.entries({mdBed:e.bed,mdWake:e.wake,mdAwake:e.awake,mdTargetBed:t.bed,mdTargetWake:t.wake}).forEach(([id,v])=>{document.getElementById(id).value=v??'';});
-  document.querySelectorAll('#myDayCard [data-md]').forEach(b=>{
+  Object.entries({mdBed:e.bed,mdWake:e.wake,mdAwake:e.awake,mdTargetBed:t.bed,mdTargetWake:t.wake,wdIn:e.officeIn,wdOut:e.officeOut,wdFocus:e.focus}).forEach(([id,v])=>{document.getElementById(id).value=v??'';});
+  document.querySelectorAll('[data-md]').forEach(b=>{
     const[key,val]=b.dataset.md.split(':');
     const on=val?e[key]===val:!!e[key];
     b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);

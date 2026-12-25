@@ -499,6 +499,14 @@
         <div><label style="margin:0 0 4px;">Target BMI</label><input type="number" id="targetBMI" placeholder="e.g. 22" step="0.1" oninput="saveTargetBMI()"></div>
       </div>
     </div>
+    <div class="card">
+      <div class="card-title">Waist</div>
+      <div class="weight-entry-row">
+        <div><label style="margin:0 0 4px;" for="waistInput">Waist at the navel (cm)</label><input type="number" id="waistInput" step="0.5" inputmode="decimal"></div>
+        <button class="btn-sm" onclick="saveWaist()">Save</button>
+      </div>
+      <div id="waistHist"></div>
+    </div>
     <div class="card" id="bmiCard" style="display:none;">
       <div class="card-title">BMI Analysis <span style="font-size:10px;color:var(--muted);">(Indian WHO Thresholds)</span></div>
       <div class="bmi-ring">
@@ -564,6 +572,17 @@
 
   <!-- Exercise -->
   <div id="body-exercise" style="display:none;">
+    <div class="card" id="gymCard">
+      <div class="card-title">🏋️ Workout</div>
+      <div class="gym-week" id="gymWeek"></div>
+      <div class="md-label">What day is it today? You choose.</div>
+      <div id="gymDayPicks"></div>
+      <div id="gymToday"></div>
+      <div class="md-note" id="gymTotal" role="status"></div>
+      <details><summary>📋 Exercise chart: choose 3 to 8, edit or add</summary><div id="gymChart"></div></details>
+      <details><summary>📅 Past workouts</summary><div id="gymHist"></div></details>
+      <div class="md-note">Weight is the total you lift, bar included (a full bar is usually 20 kg). Calories are estimates.</div>
+    </div>
     <div class="card">
       <div class="card-title">Log Exercise</div>
       <label style="margin-top:0;">Activity</label>
@@ -734,6 +753,40 @@
 </div>
 </div>
 
+<!-- LIFE TAB -->
+<div id="tab-life" class="tab-pane">
+<div class="app">
+  <div class="card">
+    <div class="card-title">🗓️ Weekly Review</div>
+    <div id="reviewBody"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">💼 Work Day · <span id="workDate"></span></div>
+    <div class="md-times">
+      <label>Reached office<input type="time" id="wdIn" onchange="saveMyDayField('officeIn',this.value)"></label>
+      <label>Left office<input type="time" id="wdOut" onchange="saveMyDayField('officeOut',this.value)"></label>
+      <label>Focused hours<input type="number" id="wdFocus" min="0" max="16" step="0.5" inputmode="decimal" placeholder="0" onchange="saveFocus(this.value)"></label>
+    </div>
+    <div class="md-label">Before leaving</div>
+    <div class="period-toggle"><button class="period-btn" data-md="shutDeadlines" onclick="toggleMyDay('shutDeadlines',true)">Deadlines checked</button><button class="period-btn" data-md="shutTop3" onclick="toggleMyDay('shutTop3',true)">Tomorrow's top 3 set</button><button class="period-btn" data-md="shutMessages" onclick="toggleMyDay('shutMessages',true)">Messages and handover done</button></div>
+    <div class="md-note">Focused hours means client work and reviews, not calls or app building.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Goals</div>
+    <div id="list-life_goals"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🧴 Grooming Products</div>
+    <div id="list-products"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📌 Follow-ups</div>
+    <div id="list-followups"></div>
+    <div class="md-note">Due follow-ups and products near expiry show on the Today tab.</div>
+  </div>
+</div>
+</div>
+
 <!-- SETTINGS TAB -->
 <div id="tab-settings" class="tab-pane">
 <div class="app">
@@ -830,9 +883,10 @@
     <div style="font-size:11px;color:var(--muted);margin-top:8px;">Changing phones? Tap Backup all profiles, send the file to the new phone, then tap Restore Backup there. The file holds health data and is not locked, so keep it private.</div>
   </div>
   <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:var(--muted);">
-    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v4.7</span></div>
+    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.0</span></div>
     <div>Updated: 25 Dec 2026</div>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
+      <span style="color:var(--accent2);">v5.0</span> · 25 Dec 2026 — Life tab with weekly review, work day, goals, grooming products and follow-ups. Workout days with an exercise chart, and waist log<br>
       <span style="color:var(--accent2);">v4.7</span> · 25 Dec 2026 — My Day: sleep, movement, face care, family time. The day now changes at midnight<br>
       <span style="color:var(--accent2);">v4.6</span> · 24 Dec 2026 — One backup file for all profiles<br>
       <span style="color:var(--accent2);">v4.5</span> · 23 Dec 2026 — Daily PDF fixed, restored profiles now appear in the profile list<br>
@@ -869,6 +923,7 @@
   <button class="bnav-btn" id="nav-meals" onclick="switchMainTab('meals')"><span class="bicon">🍱</span>Meals</button>
   <button class="bnav-btn" id="nav-history" onclick="switchMainTab('history')"><span class="bicon">📊</span>History</button>
   <button class="bnav-btn" id="nav-body" onclick="switchMainTab('body')"><span class="bicon">💪</span>Body</button>
+  <button class="bnav-btn" id="nav-life" onclick="switchMainTab('life')"><span class="bicon">🌿</span>Life</button>
   <button class="bnav-btn" id="nav-settings" onclick="switchMainTab('settings')"><span class="bicon">⚙️</span>Settings</button>
 </nav>
 
@@ -1077,6 +1132,10 @@
 <script src="./js/goal-alerts.js"></script>
 <script src="./js/weekly-pdf.js"></script>
 <script src="./js/my-day.js"></script>
+<script src="./js/gym-data.js"></script>
+<script src="./js/gym.js"></script>
+<script src="./js/life.js"></script>
+<script src="./js/grooming.js"></script>
 <script src="./js/init.js"></script>
 </body>
 </html>
