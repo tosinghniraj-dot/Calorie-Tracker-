@@ -9,8 +9,10 @@ const LIFE_LISTS={
 };
 const shortDateY=ds=>new Date(ds+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 
+// A list with defaults shows them until the user first changes something
+function getLifeList(k){return localStorage.getItem(pk(k))===null?LIFE_LISTS[k].defaults||[]:getList(k);}
 function renderLifeList(k,edit=-1){
-  const cfg=LIFE_LISTS[k],list=getList(k),cur=list[edit]||{};
+  const cfg=LIFE_LISTS[k],list=getLifeList(k),cur=list[edit]||{};
   const finished=x=>x.status===cfg.statuses[cfg.statuses.length-1];
   const rows=list.map((x,i)=>({x,i})).sort((a,b)=>finished(a.x)-finished(b.x)||(a.x.due||'9').localeCompare(b.x.due||'9'));
   document.getElementById('list-'+k).innerHTML=
@@ -19,9 +21,10 @@ function renderLifeList(k,edit=-1){
     `<details class="life-form"${edit>=0?' open':''}><summary>${edit>=0?'Edit':'+ Add'} ${cfg.one}</summary>
       ${cfg.fields.map(([f,label,type])=>`<label>${label}<input type="${type}" data-f="${f}" maxlength="200" value="${esc(cur[f]||'')}"></label>`).join('')}
       <button class="btn-p" onclick="saveLifeItem('${k}',${edit})">Save</button></details>`;
+  if(cfg.after)cfg.after();
 }
 function saveLifeItem(k,edit){
-  const cfg=LIFE_LISTS[k],list=getList(k),item={...(list[edit]||{status:cfg.statuses[0]})};
+  const cfg=LIFE_LISTS[k],list=getLifeList(k),item={...(list[edit]||{id:'x'+Date.now(),status:cfg.statuses[0]})};
   document.querySelectorAll(`#list-${k} [data-f]`).forEach(el=>{item[el.dataset.f]=el.value.trim();});
   if(!item.name){toast('Enter a name');return;}
   const msg=cfg.check&&edit<0?cfg.check(item,list):'';
@@ -29,12 +32,12 @@ function saveLifeItem(k,edit){
   saveList(k,list);renderLifeList(k);renderGoalAlerts();toast(msg||'Saved');
 }
 function cycleLifeStatus(k,i){
-  const s=LIFE_LISTS[k].statuses,list=getList(k);
+  const s=LIFE_LISTS[k].statuses,list=getLifeList(k);
   list[i].status=s[(s.indexOf(list[i].status)+1)%s.length];
   saveList(k,list);renderLifeList(k);renderGoalAlerts();
 }
 function delLifeItem(k,i){
-  const list=getList(k);
+  const list=getLifeList(k);
   if(!confirm('Delete "'+list[i].name+'"?'))return;
   list.splice(i,1);saveList(k,list);renderLifeList(k);renderGoalAlerts();
 }
@@ -48,6 +51,8 @@ function getLifeAlerts(){
   if(due.length)alerts.push({id:'followup',icon:'📌',title:due.length===1?'Follow-up due':due.length+' follow-ups due',text:due.map(esc).join(', '),private:true});
   const old=expiringProducts();
   if(old.length)alerts.push({id:'expiry',icon:'🧴',title:'Check product expiry',text:old.map(x=>esc(x.name)+' ('+shortDateY(x.expires)+')').join(', '),private:true});
+  const groom=overdueGrooming();
+  if(groom.length)alerts.push({id:'groom',icon:'✂️',title:'Grooming due',text:groom.map(x=>esc(x.name)).join(', '),private:true});
   if(weekdayIndex(t)===6&&!localStorage.getItem(pk('review:'+weekDates(t)[0])))alerts.push({id:'review',icon:'🗓️',title:'Weekly review',text:'Your numbers are ready in the Life tab. Add one win, one problem and one next step.',private:true});
   return alerts.filter(a=>localStorage.getItem(pk('alert_off_'+a.id))!==t);
 }
@@ -92,7 +97,7 @@ function renderReview(){
     ['😴 Average sleep',s.sleep===null?none:`${fmtSleep(s.sleep)} (${plural(s.sleepN,'night')})`],
     ['⚡ Energy',s.good||s.low?`${s.good} good, ${s.low} low`:none],
     ['🏋️ Movement',s.gym||s.light||s.rest?`${s.gym} gym, ${s.light} light, ${s.rest} rest`:none],
-    ['🧴 Face care',s.faceAm||s.faceNight?`${plural(s.faceNight,'night')}, ${plural(s.faceAm,'morning')}`:none],
+    ['🧼 Face care',s.faceAm||s.faceNight?`${plural(s.faceNight,'night')}, ${plural(s.faceAm,'morning')}`:none],
     ['👨‍👩‍👧 Family time',s.family?plural(s.family,'day'):none],
     ['💼 Office',s.officeIn===null&&s.officeOut===null?none:[s.officeIn!==null&&'in '+minsToTime(s.officeIn),s.officeOut!==null&&'out '+minsToTime(s.officeOut)].filter(Boolean).join(', ')+' (average)'],
     ['🎯 Focused work',s.focus?plural(s.focus,'hour'):none],
@@ -109,6 +114,6 @@ function renderReview(){
 
 function renderLife(){
   reviewDate=currentDate;
-  document.getElementById('workDate').textContent=currentDate===today()?'Today':fmt(currentDate);
+  document.querySelectorAll('.life-date').forEach(el=>{el.textContent=currentDate===today()?'Today':fmt(currentDate);});
   renderReview();renderMyDay();Object.keys(LIFE_LISTS).forEach(k=>renderLifeList(k));
 }

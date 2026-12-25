@@ -31,7 +31,7 @@ js/               App logic, one file per area (loaded in this order from index.
   gym-data.js       Standard exercise chart for each workout day
   gym.js            Workouts, exercise picks, weight progress (Body → Exercise) and waist log
   life.js           Life tab: weekly review, goals, follow-ups, and the list editor they share
-  grooming.js       Grooming products (Life tab)
+  grooming.js       Grooming routine and products (Life tab)
   init.js           App start-up (always loaded last)
 js/vendor/        Third-party code: ZXing barcode reader (Apache 2.0), used where the browser has no built-in one
 sw.js             Service worker: cache name and the list of files cached for offline use

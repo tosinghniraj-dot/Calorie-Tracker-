@@ -761,7 +761,7 @@
     <div id="reviewBody"></div>
   </div>
   <div class="card">
-    <div class="card-title">💼 Work Day · <span id="workDate"></span></div>
+    <div class="card-title">💼 Work Day · <span class="life-date"></span></div>
     <div class="md-times">
       <label>Reached office<input type="time" id="wdIn" onchange="saveMyDayField('officeIn',this.value)"></label>
       <label>Left office<input type="time" id="wdOut" onchange="saveMyDayField('officeOut',this.value)"></label>
@@ -774,6 +774,14 @@
   <div class="card">
     <div class="card-title">🎯 Goals</div>
     <div id="list-life_goals"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🧼 Grooming Routine · <span class="life-date"></span></div>
+    <div id="groomToday"></div>
+    <details><summary>📋 Choose, edit or add habits</summary>
+      <div class="md-note">Start with a few and add one at a time. Tap On or Off to change your routine.</div>
+      <div id="list-groom_routine"></div>
+    </details>
   </div>
   <div class="card">
     <div class="card-title">🧴 Grooming Products</div>
@@ -886,7 +894,7 @@
     <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.0</span></div>
     <div>Updated: 25 Dec 2026</div>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
-      <span style="color:var(--accent2);">v5.0</span> · 25 Dec 2026 — Life tab with weekly review, work day, goals, grooming products and follow-ups. Workout days with an exercise chart, and waist log<br>
+      <span style="color:var(--accent2);">v5.0</span> · 25 Dec 2026 — Life tab with weekly review, work day, goals, grooming routine, products and follow-ups. Workout days with an exercise chart, and waist log<br>
       <span style="color:var(--accent2);">v4.7</span> · 25 Dec 2026 — My Day: sleep, movement, face care, family time. The day now changes at midnight<br>
       <span style="color:var(--accent2);">v4.6</span> · 24 Dec 2026 — One backup file for all profiles<br>
       <span style="color:var(--accent2);">v4.5</span> · 23 Dec 2026 — Daily PDF fixed, restored profiles now appear in the profile list<br>
