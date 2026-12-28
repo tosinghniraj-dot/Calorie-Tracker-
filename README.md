@@ -52,3 +52,7 @@ Scripts are plain (non-module) files that share one global scope, so the order i
 ## Deployment
 
 Pushing to `main` deploys the site to GitHub Pages (`.github/workflows/deploy.yml`).
+
+## Hosting on Cloudflare Pages
+
+Production branch `main`, build command `bash build.sh`, output directory `dist`. Cloudflare Access controls who can open it.
