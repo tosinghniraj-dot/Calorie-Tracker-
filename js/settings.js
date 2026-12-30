@@ -85,6 +85,7 @@ function setProfile(name){
   activeProfile=name;
   loadGoals();loadReminders();renderDay();renderProfiles();
   updateProfilePill();
+  switchMainTab(document.querySelector('.tab-pane.active').id.slice(4)); // redraw the open tab for the new profile
 }
 function cycleProfile(){
   openDrawer('profileDrawer');renderProfileDrawer();

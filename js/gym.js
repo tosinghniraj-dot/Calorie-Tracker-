@@ -1,4 +1,4 @@
-// ── Gym workouts (Body → Exercise) and waist (Body → BMI) ─────────────────────
+// ── Gym workouts (Gym tab) and waist (Body → BMI) ─────────────────────
 // The user picks the kind of day (chest, legs…); weekdays never decide it.
 const GYM_MIN=3,GYM_MAX=8;
 let gymDay='chest',gymDraft={};

@@ -70,19 +70,19 @@ function switchMainTab(t){
   document.getElementById('nav-'+t).classList.add('active');
   if(t==='history')renderHistory();
   if(t==='body'){renderWeightChart();renderBodyLogs();}
+  if(t==='gym'){renderExerciseList();renderGym();}
   if(t==='today')foldMyDay();
   if(t==='life')renderLife();
   if(t==='settings')renderThemeRow();
 }
 function switchBodySub(s){
-  const ids=['weight','water','exercise','sugar','bp','fat','medrecords'];
+  const ids=['weight','water','sugar','bp','fat','medrecords'];
   document.querySelectorAll('#tab-body .sub-tab').forEach((b,i)=>{
     b.classList.toggle('active',ids[i]===s);
   });
   ids.forEach(id=>{const el=document.getElementById('body-'+id);if(el)el.style.display=id===s?'':'none';});
   if(s==='water')renderWater();
   if(s==='weight'){renderWeightChart();renderBodyLogs();}
-  if(s==='exercise'){renderExerciseList();renderGym();}
   if(s==='sugar'){renderSugarTable();document.getElementById('foodSugarToday').textContent=getTodaySugar()+'g';}
   if(s==='bp')renderBPTable();
   if(s==='fat')renderFatTable();

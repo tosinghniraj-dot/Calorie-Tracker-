@@ -414,13 +414,51 @@
 </div>
 </div>
 
+<!-- GYM TAB -->
+<div id="tab-gym" class="tab-pane">
+<div class="app">
+    <div class="card" id="gymCard">
+      <div class="card-title">🏋️ Workout</div>
+      <div class="gym-week" id="gymWeek"></div>
+      <div class="md-label">What day is it today? You choose.</div>
+      <div id="gymDayPicks"></div>
+      <div id="gymToday"></div>
+      <div class="md-note" id="gymTotal" role="status"></div>
+      <details><summary>📋 Exercise chart: choose 3 to 8, edit or add</summary><div id="gymChart"></div></details>
+      <details><summary>📅 Past workouts</summary><div id="gymHist"></div></details>
+      <div class="md-note">Weight is the total you lift, bar included (a full bar is usually 20 kg). Calories are estimates.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Log Exercise</div>
+      <label style="margin-top:0;">Activity</label>
+      <select id="exerciseType">
+        <option value="Walking">🚶 Walking (4 kcal/min)</option>
+        <option value="Running">🏃 Running (10 kcal/min)</option>
+        <option value="Yoga">🧘 Yoga (3 kcal/min)</option>
+        <option value="Cycling">🚴 Cycling (7 kcal/min)</option>
+        <option value="Swimming">🏊 Swimming (8 kcal/min)</option>
+        <option value="Gym">🏋️ Gym/Weights (6 kcal/min)</option>
+        <option value="Other">⚡ Other (5 kcal/min)</option>
+      </select>
+      <label>Duration (minutes)</label>
+      <input type="number" id="exerciseDuration" placeholder="e.g. 30" min="1">
+      <div id="exerciseBurnPreview" style="margin-top:8px;font-size:13px;color:var(--accent);"></div>
+      <button class="btn-p" onclick="logExercise()">Log Exercise</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Exercise History</div>
+      <div id="exerciseHistList"></div>
+    </div>
+  
+</div>
+</div>
+
 <!-- BODY TAB -->
 <div id="tab-body" class="tab-pane">
 <div class="app">
   <div class="sub-tabs">
     <div class="sub-tab active" onclick="switchBodySub('weight')">⚖️ BMI</div>
     <div class="sub-tab" onclick="switchBodySub('water')">💧 Water</div>
-    <div class="sub-tab" onclick="switchBodySub('exercise')">🏃 Exercise</div>
     <div class="sub-tab" onclick="switchBodySub('sugar')">🩸 Sugar</div>
     <div class="sub-tab" onclick="switchBodySub('bp')">❤️ BP</div>
     <div class="sub-tab" onclick="switchBodySub('fat')">📊 Fat%</div>
@@ -508,42 +546,6 @@
           <span>0</span><span>1 L</span><span>2 L</span><span>3 L</span><span>4 L</span><span>5 L</span>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Exercise -->
-  <div id="body-exercise" style="display:none;">
-    <div class="card" id="gymCard">
-      <div class="card-title">🏋️ Workout</div>
-      <div class="gym-week" id="gymWeek"></div>
-      <div class="md-label">What day is it today? You choose.</div>
-      <div id="gymDayPicks"></div>
-      <div id="gymToday"></div>
-      <div class="md-note" id="gymTotal" role="status"></div>
-      <details><summary>📋 Exercise chart: choose 3 to 8, edit or add</summary><div id="gymChart"></div></details>
-      <details><summary>📅 Past workouts</summary><div id="gymHist"></div></details>
-      <div class="md-note">Weight is the total you lift, bar included (a full bar is usually 20 kg). Calories are estimates.</div>
-    </div>
-    <div class="card">
-      <div class="card-title">Log Exercise</div>
-      <label style="margin-top:0;">Activity</label>
-      <select id="exerciseType">
-        <option value="Walking">🚶 Walking (4 kcal/min)</option>
-        <option value="Running">🏃 Running (10 kcal/min)</option>
-        <option value="Yoga">🧘 Yoga (3 kcal/min)</option>
-        <option value="Cycling">🚴 Cycling (7 kcal/min)</option>
-        <option value="Swimming">🏊 Swimming (8 kcal/min)</option>
-        <option value="Gym">🏋️ Gym/Weights (6 kcal/min)</option>
-        <option value="Other">⚡ Other (5 kcal/min)</option>
-      </select>
-      <label>Duration (minutes)</label>
-      <input type="number" id="exerciseDuration" placeholder="e.g. 30" min="1">
-      <div id="exerciseBurnPreview" style="margin-top:8px;font-size:13px;color:var(--accent);"></div>
-      <button class="btn-p" onclick="logExercise()">Log Exercise</button>
-    </div>
-    <div class="card">
-      <div class="card-title">Exercise History</div>
-      <div id="exerciseHistList"></div>
     </div>
   </div>
 
@@ -656,7 +658,8 @@
         <tbody id="fatTableBody"></tbody>
       </table>
     </div>
-  
+  </div>
+
   <!-- Medical Records -->
   <div id="body-medrecords" style="display:none;">
     <div class="card">
@@ -690,7 +693,6 @@
       <div id="medRecordsList"></div>
     </div>
   </div>
-</div>
 </div>
 </div>
 
@@ -839,7 +841,7 @@
     <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.1</span></div>
     <div>Updated: 25 Dec 2026</div>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
-      <span style="color:var(--accent2);">v5.1</span> · 30 Dec 2026 — Meals opens in a window from Today and Settings. My Day folds into one line once sleep and energy are filled in.<br>
+      <span style="color:var(--accent2);">v5.1</span> · 30 Dec 2026 — Gym has its own tab. The Lab page in Body opens again. Meals opens in a window from Today and Settings. My Day folds into one line once sleep and energy are filled in.<br>
       <span style="color:var(--accent2);">v5.0</span> · 25 Dec 2026 — Life tab with weekly review, work day, goals, grooming routine, products and follow-ups. Workout days with an exercise chart, and waist log<br>
       <span style="color:var(--accent2);">v4.7</span> · 25 Dec 2026 — My Day: sleep, movement, face care, family time. The day now changes at midnight<br>
       <span style="color:var(--accent2);">v4.6</span> · 24 Dec 2026 — One backup file for all profiles<br>
@@ -874,6 +876,7 @@
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <button class="bnav-btn active" id="nav-today" onclick="switchMainTab('today')"><span class="bicon">🏠</span>Today</button>
+  <button class="bnav-btn" id="nav-gym" onclick="switchMainTab('gym')"><span class="bicon">🏋️</span>Gym</button>
   <button class="bnav-btn" id="nav-history" onclick="switchMainTab('history')"><span class="bicon">📊</span>History</button>
   <button class="bnav-btn" id="nav-body" onclick="switchMainTab('body')"><span class="bicon">💪</span>Body</button>
   <button class="bnav-btn" id="nav-life" onclick="switchMainTab('life')"><span class="bicon">🌿</span>Life</button>

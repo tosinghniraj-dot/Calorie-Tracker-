@@ -13,7 +13,7 @@ js/               App logic, one file per area (loaded in this order from index.
   today.js          Today tab: calorie ring, meals, water, fasting
   food-log.js       Add-food drawer, recent items, combos
   history.js        History tab: calorie and macro charts, daily table
-  body.js           Body tab: weight/BMI, exercise, sugar, blood pressure, body fat
+  body.js           Body tab: weight/BMI, sugar, blood pressure, body fat; exercise log on the Gym tab
   settings.js       Goals, notifications, profiles, profile info, export
   insights.js       Smart suggestions, calorie balance, health report
   records.js        Lab/medical records, reset
@@ -29,7 +29,7 @@ js/               App logic, one file per area (loaded in this order from index.
   weekly-pdf.js     Weekly report PDF for a doctor or dietitian
   my-day.js         My Day card: sleep, movement, face care, family time
   gym-data.js       Standard exercise chart for each workout day
-  gym.js            Workouts, exercise picks, weight progress (Body → Exercise) and waist log
+  gym.js            Workouts, exercise picks, weight progress (Gym tab) and waist log
   life.js           Life tab: weekly review, goals, follow-ups, and the list editor they share
   grooming.js       Grooming routine and products (Life tab)
   init.js           App start-up (always loaded last)
