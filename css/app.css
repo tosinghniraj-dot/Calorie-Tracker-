@@ -398,3 +398,16 @@ button.period-btn{font-family:inherit;}
 .tile-name{overflow-wrap:anywhere;}
 /* Photo themes tint grey text blue or brown, which disappears against the picture */
 body.glass-mode{--muted:#c3cfdd;}
+/* ── Folded My Day and the Meals window ── */
+#mdToggle{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:40px;padding:0;background:none;border:none;color:var(--text);font:600 13px inherit;font-family:inherit;text-align:left;cursor:pointer;}
+#mdToggle b{margin-left:auto;font-size:16px;color:var(--accent);}
+#mdToggle .md-title{font:inherit;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-size:11px;}
+#myDayCard .md-tough[hidden]{display:none;}
+#myDayCard.folded{padding-top:6px;padding-bottom:6px;}
+#myDayCard.folded .card-title{margin-bottom:0;text-transform:none;letter-spacing:0;}
+.meals-tiles{grid-template-columns:repeat(4,1fr);margin-bottom:0;}
+body.text-big .meals-tiles{grid-template-columns:repeat(2,1fr);}
+.meals-tiles .ring>span{filter:none;opacity:1;}
+#mealsDrawer{overscroll-behavior:contain;}
+#mealsDrawer .drawer-head{position:sticky;top:0;z-index:2;background:var(--card);}
+#mealsDrawer .drawer-close{width:44px;height:44px;}

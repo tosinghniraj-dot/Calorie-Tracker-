@@ -55,7 +55,7 @@ function renderPlannerDayView(){
         <span class="meal-title">${m.label}</span>
         <span class="meal-kcal">${mCal?mCal+' kcal':''}</span>
       </div>
-      <div style="padding:4px 0 6px 32px;">
+      <div style="padding:4px 12px 6px 32px;">
         ${items.length?items.map((it,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
           <div><div style="font-size:13px;font-weight:600;">${it.name}</div><div style="font-size:11px;color:var(--muted);">${it.cal} kcal · P${it.p||0}g</div></div>
           <button onclick="removePlanItem('${plannerDate}','${m.key}',${i})" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 8px;">✕</button>
@@ -200,7 +200,7 @@ function renderShareCard(){
   const footerY=H-36;
   ctx.fillStyle='#1a1f2a';ctx.fillRect(0,footerY,W,36);
   ctx.fillStyle='#44505e';ctx.font='11px system-ui,-apple-system,sans-serif';ctx.textAlign='center';
-  ctx.fillText('Tracked with Calorie Tracker PWA · v5.0',W/2,footerY+22);ctx.textAlign='left';
+  ctx.fillText('Tracked with Calorie Tracker PWA · v5.1',W/2,footerY+22);ctx.textAlign='left';
 }
 function downloadShareCard(){
   const canvas=document.getElementById('shareCanvas');

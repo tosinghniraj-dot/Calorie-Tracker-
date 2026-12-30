@@ -187,6 +187,7 @@ function addCombo(id){
   combo.items.forEach(i=>data[combo.meal].push({name:i.name,qty:1,unit:'',cal:i.cal,p:i.p||0,c:i.c||0,f:i.f||0,s:i.s||0}));
   saveDayData(currentDate,data);renderMeals();renderTotals();
   toast(combo.name+' added to '+mealLabels[combo.meal]);
+  closeDrawer();
   switchMainTab('today');
 }
 
@@ -233,8 +234,7 @@ function saveMealAsCombo(meal){
   newComboItems=items.map(i=>({name:i.name,cal:i.cal,p:i.p||0,c:i.c||0,f:i.f||0,s:i.s||0}));
   document.getElementById('newComboMeal').value=meal;
   renderNewComboItems();
-  switchMainTab('meals');
-  switchMealsSub('custom');
+  openMeals('custom');
   document.getElementById('newComboName').focus();
   toast('Name your combo and tap Save');
 }

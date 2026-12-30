@@ -167,9 +167,10 @@
   <!-- My Day (left out of the Save as JPG image) -->
   <div class="card" id="myDayCard" data-html2canvas-ignore>
     <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <span>🌿 My Day</span>
+      <button id="mdToggle" aria-controls="mdBody" onclick="foldMyDay(!myDayFolded)"></button>
       <button class="period-btn md-tough" data-md="tough" onclick="toggleMyDay('tough',true)">🌧️ Tough day</button>
     </div>
+    <div id="mdBody">
     <div class="md-label">Last night's sleep</div>
     <div class="md-times">
       <label>Slept at<input type="time" id="mdBed" onchange="saveMyDayField('bed',this.value)"></label>
@@ -197,6 +198,7 @@
         <label>Target wake-up<input type="time" id="mdTargetWake" onchange="saveSleepTarget()"></label>
       </div>
     </details>
+    </div>
   </div>
 
   <div id="fastingFoodsSection" style="display:none;">
@@ -229,6 +231,11 @@
     </div>
     <div class="sel-total" style="margin-top:8px;"><span class="tcal" id="fqCal">0 kcal</span><span class="tmac" id="fqMac"></span></div>
     <button class="btn-p" onclick="confirmFastingFood()">Add to Today</button>
+  </div>
+
+  <div class="card" data-html2canvas-ignore>
+    <div class="card-title">🍱 Meals</div>
+    <div class="tiles meals-tiles"><button class="tile" onclick="openMeals('combos')"><span class="ring"><span>🍱</span></span><span class="tile-name">Combos</span></button><button class="tile" onclick="openMeals('custom')"><span class="ring"><span>⭐</span></span><span class="tile-name">My combos</span></button><button class="tile" onclick="openMeals('recipes')"><span class="ring"><span>🍳</span></span><span class="tile-name">Recipes</span></button><button class="tile" onclick="openMeals('planner')"><span class="ring"><span>📅</span></span><span class="tile-name">Week plan</span></button></div>
   </div>
 
   <!-- Full Day Log section (shown when Full Day mode is active) -->
@@ -332,73 +339,6 @@
   <div style="display:flex;gap:8px;">
     <button class="btn-s" style="flex:1;margin-top:0;" id="resetDayBtn">Clear Today's Log</button>
     <button class="btn-s" style="margin-top:0;padding:12px 14px;flex-shrink:0;width:auto;" onclick="openShareCard()" title="Share day summary">📤 Share</button>
-  </div>
-</div>
-</div>
-
-<!-- MEALS TAB -->
-<div id="tab-meals" class="tab-pane">
-<div class="app">
-  <div class="sub-tabs" id="mealsSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap;flex-wrap:nowrap;">
-    <div class="sub-tab active" style="flex-shrink:0;" onclick="switchMealsSub('combos')">🍱 Combos</div>
-    <div class="sub-tab" style="flex-shrink:0;" onclick="switchMealsSub('custom')">✏️ My Combos</div>
-    <div class="sub-tab" style="flex-shrink:0;" onclick="switchMealsSub('recipes')">🍳 Recipes</div>
-    <div class="sub-tab" style="flex-shrink:0;" onclick="switchMealsSub('planner')">📅 Week Plan</div>
-  </div>
-  <div id="meals-combos">
-    <div class="period-toggle" style="margin-bottom:12px;">
-      <div class="period-btn active" id="cmb-bf" onclick="setComboCat('breakfast')">Breakfast</div>
-      <div class="period-btn" id="cmb-lu" onclick="setComboCat('lunch')">Lunch</div>
-      <div class="period-btn" id="cmb-dn" onclick="setComboCat('dinner')">Dinner</div>
-    </div>
-    <div id="comboList"></div>
-  </div>
-  <div id="meals-custom" style="display:none;">
-    <div class="card">
-      <div class="card-title">Create Custom Combo</div>
-      <label style="margin-top:0">Combo Name</label>
-      <input type="text" id="newComboName" placeholder="e.g. My Morning Routine">
-      <label>For Meal</label>
-      <select id="newComboMeal">
-        <option value="breakfast">Breakfast</option>
-        <option value="lunch">Lunch</option>
-        <option value="dinner">Dinner</option>
-        <option value="extra">Snacks</option>
-      </select>
-      <label>Search & Add Foods</label>
-      <input type="search" id="comboFoodSearch" placeholder="Search food…" oninput="searchComboFoods()">
-      <div class="results" id="comboFoodResults"></div>
-      <div id="comboSelectedFoods" style="margin-top:10px;"></div>
-      <button class="btn-p" onclick="saveCustomCombo()">Save Combo</button>
-    </div>
-    <div id="customComboList"></div>
-  </div>
-  <div id="meals-recipes" style="display:none;">
-    <div class="card">
-      <div class="card-title">🍳 Create Recipe</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Build a recipe from ingredients. Log it as a single item with auto-calculated macros.</div>
-      <label style="margin-top:0">Recipe Name</label>
-      <input type="text" id="newRecipeName" placeholder="e.g. Dal Tadka + Rice">
-      <label>Servings this recipe makes</label>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <input type="number" id="newRecipeServings" value="1" min="1" max="20" step="0.5" style="width:80px;">
-        <span style="font-size:13px;color:var(--muted);">servings total</span>
-      </div>
-      <label style="margin-top:12px;">Search &amp; Add Ingredients</label>
-      <input type="search" id="recipeFoodSearch" placeholder="Search food…" oninput="searchRecipeFoods()">
-      <div class="results" id="recipeFoodResults"></div>
-      <div id="recipeIngredientsList" style="margin-top:8px;"></div>
-      <div id="recipeNutritionPreview" style="display:none;background:#11131a;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;"></div>
-      <button class="btn-p" onclick="saveRecipe()" style="margin-top:12px;">Save Recipe</button>
-      <div id="recipeErr" class="err"></div>
-    </div>
-    <div id="recipesList"></div>
-  </div>
-  <div id="meals-planner" style="display:none;">
-    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0 10px;">
-      <div id="plannerDaySelector" style="display:flex;gap:6px;min-width:max-content;"></div>
-    </div>
-    <div id="plannerDayView"></div>
   </div>
 </div>
 </div>
@@ -819,6 +759,10 @@
     </div>
   </div>
   <div class="card">
+    <div class="card-title">🍱 Meals and recipes</div>
+    <div class="tiles meals-tiles"><button class="tile" onclick="openMeals('combos')"><span class="ring"><span>🍱</span></span><span class="tile-name">Combos</span></button><button class="tile" onclick="openMeals('custom')"><span class="ring"><span>⭐</span></span><span class="tile-name">My combos</span></button><button class="tile" onclick="openMeals('recipes')"><span class="ring"><span>🍳</span></span><span class="tile-name">Recipes</span></button><button class="tile" onclick="openMeals('planner')"><span class="ring"><span>📅</span></span><span class="tile-name">Week plan</span></button></div>
+  </div>
+  <div class="card">
     <div class="card-title">Reminders &amp; Habits</div>
     <div class="toggle-wrap">
       <span>Enable Notifications</span>
@@ -892,9 +836,10 @@
     <div style="font-size:11px;color:var(--muted);margin-top:8px;">Changing phones? Tap Backup all profiles, send the file to the new phone, then tap Restore Backup there. The file holds health data and is not locked, so keep it private.</div>
   </div>
   <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:var(--muted);">
-    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.0</span></div>
+    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.1</span></div>
     <div>Updated: 25 Dec 2026</div>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
+      <span style="color:var(--accent2);">v5.1</span> · 30 Dec 2026 — Meals opens in a window from Today and Settings. My Day folds into one line once sleep and energy are filled in.<br>
       <span style="color:var(--accent2);">v5.0</span> · 25 Dec 2026 — Life tab with weekly review, work day, goals, grooming routine, products and follow-ups. Workout days with an exercise chart, and waist log<br>
       <span style="color:var(--accent2);">v4.7</span> · 25 Dec 2026 — My Day: sleep, movement, face care, family time. The day now changes at midnight<br>
       <span style="color:var(--accent2);">v4.6</span> · 24 Dec 2026 — One backup file for all profiles<br>
@@ -929,7 +874,6 @@
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <button class="bnav-btn active" id="nav-today" onclick="switchMainTab('today')"><span class="bicon">🏠</span>Today</button>
-  <button class="bnav-btn" id="nav-meals" onclick="switchMainTab('meals')"><span class="bicon">🍱</span>Meals</button>
   <button class="bnav-btn" id="nav-history" onclick="switchMainTab('history')"><span class="bicon">📊</span>History</button>
   <button class="bnav-btn" id="nav-body" onclick="switchMainTab('body')"><span class="bicon">💪</span>Body</button>
   <button class="bnav-btn" id="nav-life" onclick="switchMainTab('life')"><span class="bicon">🌿</span>Life</button>
@@ -938,6 +882,77 @@
 
 <!-- Overlay + Drawers -->
 <div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+
+<!-- Meals window (opened from Today and Settings) -->
+<div class="drawer" id="mealsDrawer" role="dialog" aria-label="Meals">
+  <div class="drawer-head">
+    <div class="drawer-title">🍱 Meals</div>
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+  </div>
+  <div class="drawer-body">
+  <div class="sub-tabs" id="mealsSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap;flex-wrap:nowrap;">
+    <div class="sub-tab active" style="flex-shrink:0;" onclick="switchMealsSub('combos')">🍱 Combos</div>
+    <div class="sub-tab" style="flex-shrink:0;" onclick="switchMealsSub('custom')">✏️ My Combos</div>
+    <div class="sub-tab" style="flex-shrink:0;" onclick="switchMealsSub('recipes')">🍳 Recipes</div>
+    <div class="sub-tab" style="flex-shrink:0;" onclick="switchMealsSub('planner')">📅 Week Plan</div>
+  </div>
+  <div id="meals-combos">
+    <div class="period-toggle" style="margin-bottom:12px;">
+      <div class="period-btn active" id="cmb-bf" onclick="setComboCat('breakfast')">Breakfast</div>
+      <div class="period-btn" id="cmb-lu" onclick="setComboCat('lunch')">Lunch</div>
+      <div class="period-btn" id="cmb-dn" onclick="setComboCat('dinner')">Dinner</div>
+    </div>
+    <div id="comboList"></div>
+  </div>
+  <div id="meals-custom" style="display:none;">
+    <div class="card">
+      <div class="card-title">Create Custom Combo</div>
+      <label style="margin-top:0">Combo Name</label>
+      <input type="text" id="newComboName" placeholder="e.g. My Morning Routine">
+      <label>For Meal</label>
+      <select id="newComboMeal">
+        <option value="breakfast">Breakfast</option>
+        <option value="lunch">Lunch</option>
+        <option value="dinner">Dinner</option>
+        <option value="extra">Snacks</option>
+      </select>
+      <label>Search & Add Foods</label>
+      <input type="search" id="comboFoodSearch" placeholder="Search food…" oninput="searchComboFoods()">
+      <div class="results" id="comboFoodResults"></div>
+      <div id="comboSelectedFoods" style="margin-top:10px;"></div>
+      <button class="btn-p" onclick="saveCustomCombo()">Save Combo</button>
+    </div>
+    <div id="customComboList"></div>
+  </div>
+  <div id="meals-recipes" style="display:none;">
+    <div class="card">
+      <div class="card-title">🍳 Create Recipe</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Build a recipe from ingredients. Log it as a single item with auto-calculated macros.</div>
+      <label style="margin-top:0">Recipe Name</label>
+      <input type="text" id="newRecipeName" placeholder="e.g. Dal Tadka + Rice">
+      <label>Servings this recipe makes</label>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <input type="number" id="newRecipeServings" value="1" min="1" max="20" step="0.5" style="width:80px;">
+        <span style="font-size:13px;color:var(--muted);">servings total</span>
+      </div>
+      <label style="margin-top:12px;">Search &amp; Add Ingredients</label>
+      <input type="search" id="recipeFoodSearch" placeholder="Search food…" oninput="searchRecipeFoods()">
+      <div class="results" id="recipeFoodResults"></div>
+      <div id="recipeIngredientsList" style="margin-top:8px;"></div>
+      <div id="recipeNutritionPreview" style="display:none;background:#11131a;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;"></div>
+      <button class="btn-p" onclick="saveRecipe()" style="margin-top:12px;">Save Recipe</button>
+      <div id="recipeErr" class="err"></div>
+    </div>
+    <div id="recipesList"></div>
+  </div>
+  <div id="meals-planner" style="display:none;">
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0 10px;">
+      <div id="plannerDaySelector" style="display:flex;gap:6px;min-width:max-content;"></div>
+    </div>
+    <div id="plannerDayView"></div>
+  </div>
+</div>
+</div>
 
 <!-- Add Food Drawer -->
 <div class="drawer" id="addDrawer">

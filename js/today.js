@@ -7,7 +7,7 @@ function renderDay(){
   renderDateStrip7();
   renderFullDayModeUI();renderMeals();renderTotals();renderWaterGlasses();renderFastingBanner();
   renderSuggestions();renderCalBalance();renderStreaks();renderWeeklyChart();
-  renderCopyYesterdayBanner();renderMyDay();
+  renderCopyYesterdayBanner();foldMyDay();
 }
 function fmt(d){const o=new Date(d+'T00:00:00');return o.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
 function renderDateStrip7(){

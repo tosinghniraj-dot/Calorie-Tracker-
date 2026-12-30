@@ -70,7 +70,7 @@ function switchMainTab(t){
   document.getElementById('nav-'+t).classList.add('active');
   if(t==='history')renderHistory();
   if(t==='body'){renderWeightChart();renderBodyLogs();}
-  if(t==='meals')renderCombos();
+  if(t==='today')foldMyDay();
   if(t==='life')renderLife();
   if(t==='settings')renderThemeRow();
 }
@@ -88,9 +88,15 @@ function switchBodySub(s){
   if(s==='fat')renderFatTable();
   if(s==='medrecords')renderMedRecords();
 }
+function openMeals(s){
+  switchMealsSub(s);openDrawer('mealsDrawer');
+  document.getElementById('mealsDrawer').scrollTop=0;
+  document.querySelector('#mealsSubTabs .active').scrollIntoView({block:'nearest',inline:'center'});
+}
 function switchMealsSub(s){
   document.querySelectorAll('#mealsSubTabs .sub-tab').forEach((b,i)=>b.classList.toggle('active',['combos','custom','recipes','planner'][i]===s));
   ['combos','custom','recipes','planner'].forEach(id=>{const el=document.getElementById('meals-'+id);if(el)el.style.display=id===s?'':'none';});
+  if(s==='combos')renderCombos();
   if(s==='custom')renderCustomCombos();
   if(s==='recipes')renderRecipesList();
   if(s==='planner'){plannerDate=plannerDate||today();renderPlanner();}

@@ -112,6 +112,7 @@ function addRecipeToLog(id){
   data.extra.push({name:'🍳 '+r.name,qty:1,unit:'serving',cal:r.per.cal,p:r.per.p,c:r.per.c,f:r.per.f,s:r.per.s||0});
   saveDayData(currentDate,data);renderMeals();renderTotals();
   toast(r.name+' logged to Snacks');
+  closeDrawer();
   switchMainTab('today');
 }
 

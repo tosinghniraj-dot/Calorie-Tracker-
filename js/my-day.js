@@ -26,6 +26,19 @@ function saveSleepTarget(){
   renderMyDay();
 }
 
+// Folds once the morning part is filled in. Only checked when the day or tab opens, so it never closes while you are tapping.
+let myDayFolded=false;
+function foldMyDay(fold){
+  const e=getMyDay(currentDate);
+  myDayFolded=fold??(sleepMinutes(e)!==null&&!!(e.energy||e.tough));
+  renderMyDay();
+}
+function myDayLine(e){
+  const slept=sleepMinutes(e),habits=e.tough?['faceNight','family']:['faceAm','faceNight','family'];
+  return[e.tough&&'🌧️ Tough day',slept!==null&&'😴 '+fmtSleep(slept),!e.tough&&e.energy&&ENERGY_ICON[e.energy]+' '+{low:'Low',ok:'OK',good:'Good'}[e.energy],
+    !e.tough&&e.move&&MOVE_ICON[e.move]+' '+{gym:'Gym',light:'Light',rest:'Rest'}[e.move],'✅ '+habits.filter(k=>e[k]).length+'/'+habits.length].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+}
+
 function renderMyDay(){
   const e=getMyDay(currentDate),t=getSleepTarget();
   Object.entries({mdBed:e.bed,mdWake:e.wake,mdAwake:e.awake,mdTargetBed:t.bed,mdTargetWake:t.wake,wdIn:e.officeIn,wdOut:e.officeOut,wdFocus:e.focus}).forEach(([id,v])=>{document.getElementById(id).value=v??'';});
@@ -35,6 +48,13 @@ function renderMyDay(){
     b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
   });
   document.querySelectorAll('#myDayCard .md-extra').forEach(x=>{x.hidden=!!e.tough;});
+  const toggle=document.getElementById('mdToggle');
+  toggle.innerHTML=(myDayFolded?myDayLine(e):'<span class="md-title">🌿 My Day</span>')+`<b aria-hidden="true">${myDayFolded?'▾':'▴'}</b>`;
+  toggle.setAttribute('aria-expanded',!myDayFolded);
+  toggle.setAttribute('aria-label',myDayFolded?'My Day: '+[...toggle.querySelectorAll('span')].map(x=>x.textContent).join(', ')+'. Open':'My Day. Fold');
+  document.getElementById('mdBody').hidden=myDayFolded;
+  document.querySelector('#myDayCard .md-tough').hidden=myDayFolded;
+  document.getElementById('myDayCard').classList.toggle('folded',myDayFolded);
   const slept=sleepMinutes(e),target=sleepMinutes(t);
   const bar=document.getElementById('mdSleepBar');
   bar.hidden=slept===null;
