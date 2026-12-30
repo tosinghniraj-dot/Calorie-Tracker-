@@ -78,13 +78,13 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 function getWeekStats(dates){
   const days=dates.map(getMyDay),count=f=>days.filter(f).length;
-  const mins=k=>days.filter(e=>e[k]).map(e=>{const[h,m]=e[k].split(':').map(Number);return h*60+m;});
+  const mins=k=>days.filter(e=>e[k]&&(officeTime(e)||!e.officeIn||!e.officeOut)).map(e=>{const[h,m]=e[k].split(':').map(Number);return h*60+m;});
   const cals=dates.map(d=>{const x=getDayData(d);return['breakfast','lunch','dinner','extra','fullday'].flatMap(m=>x[m]||[]).reduce((s,i)=>s+i.cal,0);}).filter(c=>c>0);
   const kg=getWeightLog().filter(e=>e.date>=dates[0]&&e.date<=dates[6]);
   const sleeps=days.map(sleepMinutes).filter(m=>m!==null);
   return{sleep:avgOf(sleeps),gym:count(e=>e.move==='gym'),
     family:count(e=>e.family),tough:count(e=>e.tough),
-    officeIn:avgOf(mins('officeIn')),officeOut:avgOf(mins('officeOut')),focus:days.reduce((s,e)=>s+(e.focus||0),0),
+    officeIn:avgOf(mins('officeIn')),officeOut:avgOf(mins('officeOut')),office:days.reduce((s,e)=>s+(officeTime(e)?.net||0),0),focus:days.reduce((s,e)=>s+(e.focus||0),0),
     cal:avgOf(cals),kg:kg.length>1?Math.round((kg[kg.length-1].kg-kg[0].kg)*10)/10:null};
 }
 const minsToTime=m=>fmtTime(String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m)%60).padStart(2,'0'));
@@ -96,6 +96,7 @@ function renderReview(){
     ['😴',s.sleep===null?'–':fmtSleep(s.sleep),'average sleep'],
     ['🏋️',s.gym,'gym days'],
     ['🎯',s.focus?s.focus+' h':'–','focused work'],
+    ['💼',s.office?fmtSleep(s.office):'–','net office time'],
     ['🟢',s.officeIn===null?'–':minsToTime(s.officeIn),'reached office'],
     ['🔴',s.officeOut===null?'–':minsToTime(s.officeOut),'left office'],
     ['🍽️',s.cal===null?'–':Math.round(s.cal),'kcal a day'],

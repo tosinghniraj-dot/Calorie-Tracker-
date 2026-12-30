@@ -411,3 +411,10 @@ body.text-big .meals-tiles{grid-template-columns:repeat(2,1fr);}
 #mealsDrawer{overscroll-behavior:contain;}
 #mealsDrawer .drawer-head{position:sticky;top:0;z-index:2;background:var(--card);}
 #mealsDrawer .drawer-close{width:44px;height:44px;}
+.office-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:12px 0 8px;}
+.office-bar i{background:var(--accent);}
+.office-bar .lunch{background:var(--c-bf);}
+.office-bar .brk{background:var(--c-dn);}
+#officeRest .active::before{content:'✓ ';}
+#officeRest .period-toggle{flex-wrap:wrap;}
+#officeRest .period-btn{white-space:nowrap;}

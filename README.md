@@ -27,7 +27,7 @@ js/               App logic, one file per area (loaded in this order from index.
   barcode.js        Barcode scanner and Open Food Facts lookup
   goal-alerts.js    Protein and calorie nudges on the Today tab
   weekly-pdf.js     Weekly report PDF for a doctor or dietitian
-  my-day.js         My Day card: sleep, movement, face care, family time
+  my-day.js         My Day card: sleep, movement, office time, face care, family time
   gym-data.js       Standard exercise chart for each workout day
   gym.js            Workouts, exercise picks, weight progress (Gym tab) and waist log
   life.js           Life tab: weekly review, goals, follow-ups, and the list editor they share

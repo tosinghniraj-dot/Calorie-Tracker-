@@ -12,6 +12,13 @@ assert.equal(sleepMinutes({bed:'23:00',wake:'06:00'}),420);
 assert.equal(sleepMinutes({bed:'01:15',wake:'08:30',awake:45}),390);
 assert.equal(sleepMinutes({bed:'23:00'}),null);
 assert.equal(sleepMinutes({bed:'23:00',wake:'23:30',awake:90}),0);
+const office=load(src('my-day.js'),'officeTime');
+assert.deepEqual(office({officeIn:'09:30',officeOut:'19:00'}),{gross:570,rest:60,net:510}); // 1 hour lunch by default
+assert.deepEqual(office({officeIn:'09:30',officeOut:'19:00',lunch:120,brk:30}),{gross:570,rest:150,net:420});
+assert.deepEqual(office({officeIn:'09:30',officeOut:'10:00'}),{gross:30,rest:30,net:0});
+assert.equal(office({officeIn:'09:30',officeOut:'13:30',lunch:0}).net,240); // lunch unticked
+assert.equal(office({officeIn:'09:30'}),null);
+assert.equal(office({officeIn:'09:30',officeOut:'06:30'}),null); // AM and PM mixed up
 const weekDates=load('const isoDate='+isoDate+';'+src('gym.js')+';'+src('life.js'),'weekDates');
 assert.deepEqual([weekDates('2026-12-27')[0],weekDates('2026-12-27')[6]],['2026-12-21','2026-12-27']); // Sunday ends its week
 assert.equal(weekDates('2027-01-01')[0],'2026-12-28');
