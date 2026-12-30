@@ -9,9 +9,8 @@ function renderSuggestions(){
   const hour=new Date().getHours();
   const suggestions=[];
 
-  // Water suggestions (goal: 8 glasses = 2L minimum, max track 12 = 3L)
-  const waterGoalGlasses=8;
-  const waterGoalLiters=2;
+  const waterGoalGlasses=waterGoal();
+  const waterGoalLiters=waterGoalGlasses/4;
   if(isToday){
     const remaining=waterGoalGlasses-water;
     const litersHad=water*0.25;
@@ -24,12 +23,14 @@ function renderSuggestions(){
       suggestions.push({type:'warning',icon:'💧',text:`Only ${litersHad.toFixed(2)}L water today. Drink ${urgent}L (${remaining} glasses) before sleep — at minimum ${minimum}L to stay 85% hydrated.`});
     }else if(remaining>0&&hour>=14){
       suggestions.push({type:'info',icon:'💧',text:`${litersHad.toFixed(2)}L water so far. Have ${litersNeeded.toFixed(1)}L more (${remaining} glasses) by evening.`});
+    }else if(remaining<=0){
+      suggestions.push({type:'good',icon:'💧',text:`Water goal reached: ${litersHad.toFixed(2)}L today.`});
     }else if(remaining<=2&&hour>=10){
       suggestions.push({type:'good',icon:'💧',text:`Great! ${litersHad.toFixed(2)}L water today. Only ${remaining} glass${remaining!==1?'es':''} to go.`});
     }
   }else{
     // Past day water recovery suggestion
-    if(water<5){
+    if(water<waterGoalGlasses*0.6){
       suggestions.push({type:'info',icon:'💧',text:`You had only ${water*0.25}L water on ${currentDate.slice(5)}. Try to drink an extra 0.5L today to compensate.`});
     }
   }
@@ -169,54 +170,35 @@ function deferToMonthly(){
   const bal=getCalBalance();
   bal.pending=Math.max(0,bal.pending-amount);
   saveCalBalance(bal);
-  renderCalBalance();renderSuggestions();
+  renderBalanceReport();renderSuggestions();
   closeDrawer();toast(`${amount} kcal deferred to monthly pool`);
 }
 
 function resetBalance(){
   if(!confirm('Reset daily balance to zero?'))return;
   const bal=getCalBalance();bal.pending=0;saveCalBalance(bal);
-  renderCalBalance();renderSuggestions();closeDrawer();toast('Balance reset');
+  renderBalanceReport();renderSuggestions();closeDrawer();toast('Balance reset');
 }
 
 function clearMonthlyPool(){
   if(!confirm('Clear the monthly pool?'))return;
   saveMonthlyPool([]);toast('Monthly pool cleared');
-  if(histPeriod==='report')renderHistory();
+  renderBalanceReport();
 }
 
-// ── Health Report ─────────────────────────────────────────────────────────────
+// ── Calorie balance and health signs (Reports tab) ────────────────────────────
 let balanceChart=null;
-function renderHealthReport(){
-  document.getElementById('healthReportSection').style.display='';
-  renderWeeklyReportCard();
-  ['histTrendCard','histMacroCard','histSplitCard'].forEach(id=>document.getElementById(id).style.display='none');
-
-  const t=today();const days=[];
-  for(let i=29;i>=0;i--){const d=new Date(t);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
-  const g=getGoals();const calGoal=g.cal||2000;
-
-  // Per-day net: actual - goal
-  const nets=days.map(d=>{
-    const data=getDayData(d);
-    let cal=0;
-    ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(i=>cal+=i.cal));
-    return cal>0?Math.round(cal-calGoal):null;
-  });
-  const labels=days.map(d=>d.slice(5));
-
-  const ctx=document.getElementById('balanceChart');
-  if(balanceChart)balanceChart.destroy();
-  balanceChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:nets.map(v=>v||0),backgroundColor:nets.map(v=>v>0?'rgba(224,92,92,.7)':'rgba(95,184,120,.7)'),borderRadius:3}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b8f99',font:{size:9},maxRotation:45},grid:{color:'#2a2e38'}},y:{ticks:{color:'#8b8f99',font:{size:10}},grid:{color:'#2a2e38'}}},responsive:true,maintainAspectRatio:false}});
-
-  // Summary
+function netBalance30(){
+  const calGoal=getGoals().cal||2000,days=lastDays(30);
+  const nets=days.map(d=>{const cal=Object.values(getDayData(d)).flat().reduce((s,i)=>s+i.cal,0);return cal>0?Math.round(cal-calGoal):null;});
   const withData=nets.filter(v=>v!==null);
-  const totalExcess=withData.filter(v=>v>0).reduce((s,v)=>s+v,0);
-  const totalDeficit=Math.abs(withData.filter(v=>v<0).reduce((s,v)=>s+v,0));
-  const net=totalExcess-totalDeficit;
-  const pool=getMonthlyPool();
-  const poolTotal=pool.reduce((s,e)=>s+e.amount,0);
-
+  const totalExcess=withData.filter(v=>v>0).reduce((s,v)=>s+v,0),totalDeficit=-withData.filter(v=>v<0).reduce((s,v)=>s+v,0);
+  return{days,nets,withData,totalExcess,totalDeficit,net:totalExcess-totalDeficit};
+}
+function renderBalanceReport(){
+  renderCalBalance();
+  const{days,nets,withData,totalExcess,totalDeficit,net}=netBalance30(),labels=days.map(d=>d.slice(5));
+  const calGoal=getGoals().cal||2000,pool=getMonthlyPool(),poolTotal=pool.reduce((s,e)=>s+e.amount,0);
   document.getElementById('reportSummary').innerHTML=`
     <div class="stat-row"><span class="sr-label">Days logged (last 30)</span><span class="sr-val">${withData.length}</span></div>
     <div class="stat-row"><span class="sr-label">Total excess calories</span><span class="sr-val" style="color:var(--danger);">+${totalExcess} kcal</span></div>
@@ -225,16 +207,15 @@ function renderHealthReport(){
     <div class="stat-row"><span class="sr-label">Monthly pool (deferred)</span><span class="sr-val" style="color:var(--accent2);">+${poolTotal} kcal</span></div>
     <div style="font-size:12px;color:var(--muted);margin-top:8px;">~${Math.round(net/7700*10)/10} kg weight change expected (3500 kcal ≈ 0.45 kg)</div>`;
 
-  // Health indicators
-  renderHealthIndicators(totalExcess,totalDeficit,net);
-
-  // Monthly pool display
   const poolEl=document.getElementById('monthlyPoolDisplay');
   if(!pool.length){poolEl.innerHTML='<div class="empty">No items in monthly pool</div>';}
   else{poolEl.innerHTML=pool.map(e=>`<div class="stat-row" style="font-size:12px;"><span class="sr-label">${e.date.slice(5)} · ${e.note}</span><span style="color:var(--accent2);">+${e.amount} kcal</span></div>`).join('')+`<div style="font-size:11px;color:var(--muted);margin-top:6px;">Total: ${poolTotal} kcal · ~${Math.round(poolTotal/calGoal*10)/10} days worth</div>`;}
+  if(!window.Chart)return;
+  if(balanceChart)balanceChart.destroy();
+  balanceChart=new Chart(document.getElementById('balanceChart'),{type:'bar',data:{labels,datasets:[{data:nets.map(v=>v||0),backgroundColor:nets.map(v=>v>0?'rgba(224,92,92,.7)':'rgba(95,184,120,.7)'),borderRadius:3}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b8f99',font:{size:9},maxRotation:45},grid:{color:'#2a2e38'}},y:{ticks:{color:'#8b8f99',font:{size:10}},grid:{color:'#2a2e38'}}},responsive:true,maintainAspectRatio:false}});
 }
 
-function renderHealthIndicators(totalExcess,totalDeficit,net){
+function renderHealthIndicators(net){
   const el=document.getElementById('healthIndicators');
   const indicators=[];
   const medRecords=getMedRecords();

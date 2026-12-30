@@ -24,6 +24,7 @@ function closeDrawer(){
   stopScan();
   document.getElementById('overlay').classList.remove('open');
   document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('open'));
+  if(document.getElementById('tab-profile').classList.contains('active'))renderProfile(); // show the reading just added
 }
 
 function searchFoods(){

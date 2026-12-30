@@ -4,9 +4,10 @@ function saveGoals(){
     cal:parseFloat(document.getElementById('goalCal').value)||0,
     p:parseFloat(document.getElementById('goalP').value)||0,
     c:parseFloat(document.getElementById('goalC').value)||0,
-    f:parseFloat(document.getElementById('goalF').value)||0
+    f:parseFloat(document.getElementById('goalF').value)||0,
+    water:Math.min(5,Math.max(0,parseFloat(document.getElementById('goalWater').value)||0))
   };
-  localStorage.setItem(pk('goals'),JSON.stringify(g));renderTotals();
+  localStorage.setItem(pk('goals'),JSON.stringify(g));renderTotals();renderWaterGlasses();
 }
 
 function loadGoals(){
@@ -15,6 +16,7 @@ function loadGoals(){
   document.getElementById('goalP').value=g.p||'';
   document.getElementById('goalC').value=g.c||'';
   document.getElementById('goalF').value=g.f||'';
+  document.getElementById('goalWater').value=g.water||2;
 }
 
 // ── Notifications ─────────────────────────────────────────────────────────────
@@ -58,137 +60,6 @@ function toggleNotifications(){
       else{document.getElementById('notifToggle').checked=false;document.getElementById('notifStatus').textContent='Permission denied. Enable in browser settings.';}
     });
   }else{localStorage.setItem(pk('notif'),'0');document.getElementById('notifStatus').textContent='Notifications disabled';}
-}
-
-// ── Profiles ──────────────────────────────────────────────────────────────────
-function renderProfiles(){
-  const profiles=getProfiles();
-  const list=document.getElementById('profileList');
-  list.innerHTML=profiles.map(p=>`<div class="p-chip${p===activeProfile?' active':''}" onclick="setProfile('${p}')">${p==='default'?'Me':p}${p!=='default'?`<span class="dp" onclick="event.stopPropagation();delProfile('${p}')">✕</span>`:''}  </div>`).join('');
-  document.getElementById('profileName').textContent=activeProfile==='default'?'Me':activeProfile;
-}
-function addProfile(){
-  const name=document.getElementById('newProfileName').value.trim();
-  if(!name||name==='default'){toast('Enter a valid name');return;}
-  const profiles=getProfiles();
-  if(profiles.includes(name)){toast('Profile exists');return;}
-  profiles.push(name);saveProfiles(profiles);setProfile(name);
-  document.getElementById('newProfileName').value='';
-}
-function delProfile(name){
-  const profiles=getProfiles().filter(p=>p!==name);
-  saveProfiles(profiles);
-  if(activeProfile===name)setProfile('default');
-  else renderProfiles();
-}
-function setProfile(name){
-  activeProfile=name;
-  loadGoals();loadReminders();renderDay();renderProfiles();
-  updateProfilePill();
-  switchMainTab(document.querySelector('.tab-pane.active').id.slice(4)); // redraw the open tab for the new profile
-}
-function cycleProfile(){
-  openDrawer('profileDrawer');renderProfileDrawer();
-}
-// ── Profile Info ──────────────────────────────────────────────────────────────
-function getProfileInfo(){return JSON.parse(localStorage.getItem(pk('profile_info'))||'{}');}
-function saveProfileInfoData(d){localStorage.setItem(pk('profile_info'),JSON.stringify(d));showSaveDot();}
-function getProfilePhoto(){return localStorage.getItem(pk('profile_photo'))||'';}
-function saveProfilePhoto(b64){localStorage.setItem(pk('profile_photo'),b64);showSaveDot();}
-
-function updateProfilePill(){
-  const info=getProfileInfo();
-  const photo=getProfilePhoto();
-  const name=info.displayName||(activeProfile==='default'?'Me':activeProfile);
-  document.getElementById('profileName').textContent=name;
-  const av=document.getElementById('pillAvatar');
-  if(photo){av.innerHTML=`<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;}
-  else{av.textContent=name.charAt(0).toUpperCase();}
-}
-
-function renderProfileDrawer(){
-  // Switch view to card view
-  document.getElementById('profileCardView').style.display='';
-  document.getElementById('profileEditForm').style.display='none';
-  const info=getProfileInfo();
-  const photo=getProfilePhoto();
-  const name=info.displayName||(activeProfile==='default'?'Me':activeProfile);
-  // Avatar
-  const av=document.getElementById('profileAvatarLarge');
-  if(photo){av.innerHTML=`<img src="${photo}" style="width:100%;height:100%;object-fit:cover;">`;}
-  else{av.textContent=name.charAt(0).toUpperCase();}
-  document.getElementById('profileDisplayName').textContent=name;
-  // Subtitle
-  const parts=[];
-  if(info.age)parts.push(info.age+'y');
-  if(info.gender)parts.push(info.gender);
-  if(info.location)parts.push('📍'+info.location);
-  document.getElementById('profileSubtitle').textContent=parts.join(' · ')||'Tap ✏️ to add details';
-  // Stats
-  const wlog=getWeightLog();
-  const latestW=wlog.length?wlog[wlog.length-1].kg:null;
-  const height=parseFloat(localStorage.getItem(pk('height'))||'0');
-  const bmi=latestW&&height?+(latestW/((height/100)**2)).toFixed(1):null;
-  const targetBmi=parseFloat(localStorage.getItem(pk('target_bmi'))||'0')||null;
-  const goals=getGoals();
-  document.getElementById('psBMI').textContent=bmi||'—';
-  document.getElementById('psWeight').textContent=latestW||'—';
-  document.getElementById('psTargetBMI').textContent=targetBmi||'—';
-  document.getElementById('psGoalCal').textContent=goals.cal;
-  // Info rows
-  const rows=[];
-  if(info.goal)rows.push(`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);"><span style="font-size:16px;">🎯</span><div><div style="font-size:11px;color:var(--muted);">Goal</div><div style="font-weight:600;">${info.goal}</div></div></div>`);
-  if(info.age)rows.push(`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);"><span style="font-size:16px;">🎂</span><div><div style="font-size:11px;color:var(--muted);">Age</div><div style="font-weight:600;">${info.age} years</div></div></div>`);
-  if(info.gender)rows.push(`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);"><span style="font-size:16px;">👤</span><div><div style="font-size:11px;color:var(--muted);">Gender</div><div style="font-weight:600;">${info.gender}</div></div></div>`);
-  if(info.location)rows.push(`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);"><span style="font-size:16px;">📍</span><div><div style="font-size:11px;color:var(--muted);">Location</div><div style="font-weight:600;">${info.location}</div></div></div>`);
-  if(height)rows.push(`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);"><span style="font-size:16px;">📏</span><div><div style="font-size:11px;color:var(--muted);">Height</div><div style="font-weight:600;">${height} cm</div></div></div>`);
-  if(latestW)rows.push(`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;"><span style="font-size:16px;">⚖️</span><div><div style="font-size:11px;color:var(--muted);">Current Weight</div><div style="font-weight:600;">${latestW} kg</div></div></div>`);
-  document.getElementById('profileInfoRows').innerHTML=rows.join('')||'<div style="font-size:12px;color:var(--muted);padding:8px 0;">No details added yet.</div>';
-  // Profile list
-  const profiles=getProfiles();
-  document.getElementById('profileDrawerList').innerHTML=profiles.map(p=>`<div class="ri" onclick="setProfile('${p}');closeDrawer();" style="margin-bottom:4px;"><span style="font-size:14px;font-weight:600;${p===activeProfile?'color:var(--accent);':''}">${p==='default'?'Me':p}</span>${p===activeProfile?'<span style="color:var(--accent);font-size:12px;margin-left:auto;">✓ Active</span>':''}</div>`).join('');
-}
-function openProfileEdit(){
-  const info=getProfileInfo();
-  document.getElementById('pfName').value=info.displayName||'';
-  document.getElementById('pfAge').value=info.age||'';
-  document.getElementById('pfGender').value=info.gender||'';
-  document.getElementById('pfLocation').value=info.location||'';
-  document.getElementById('pfGoal').value=info.goal||'';
-  document.getElementById('profileCardView').style.display='none';
-  document.getElementById('profileEditForm').style.display='';
-}
-function cancelProfileEdit(){
-  document.getElementById('profileCardView').style.display='';
-  document.getElementById('profileEditForm').style.display='none';
-}
-function saveProfileEdit(){
-  const info=getProfileInfo();
-  const name=document.getElementById('pfName').value.trim();
-  info.displayName=name||info.displayName;
-  info.age=document.getElementById('pfAge').value||'';
-  info.gender=document.getElementById('pfGender').value;
-  info.location=document.getElementById('pfLocation').value.trim();
-  info.goal=document.getElementById('pfGoal').value;
-  saveProfileInfoData(info);
-  updateProfilePill();
-  document.getElementById('profileCardView').style.display='';
-  document.getElementById('profileEditForm').style.display='none';
-  renderProfileDrawer();
-  toast('Profile saved!');
-}
-function triggerPhotoUpload(){document.getElementById('profilePhotoInput').click();}
-function handleProfilePhoto(input){
-  const file=input.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    saveProfilePhoto(e.target.result);
-    updateProfilePill();
-    renderProfileDrawer();
-    toast('Photo updated!');
-  };
-  reader.readAsDataURL(file);
-  input.value='';
 }
 
 // ── Export ────────────────────────────────────────────────────────────────────

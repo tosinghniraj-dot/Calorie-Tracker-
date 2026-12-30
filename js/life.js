@@ -1,5 +1,5 @@
-// ── Life tab: weekly review, goals, follow-ups ────────────────────────────────
-// Each list below gets the same add/edit form; grooming.js adds the products list.
+// ── Life tab: top 3 for tomorrow, goals, follow-ups ───────────────────────────
+// Each list below gets the same add/edit form; grooming.js adds the habit and product lists shown in Settings.
 // fields: [key, label, input type]; the first status is the default and the last means finished
 const LIFE_LISTS={
   life_goals:{one:'goal',fields:[['name','Goal','text'],['target','Target','text'],['due','By','date'],['note','Progress note','text']],statuses:['Active','Paused','Done'],
@@ -53,67 +53,33 @@ function getLifeAlerts(){
   if(old.length)alerts.push({id:'expiry',icon:'🧴',title:'Check product expiry',text:old.map(x=>esc(x.name)+' ('+shortDateY(x.expires)+')').join(', '),private:true});
   const groom=overdueGrooming();
   if(groom.length)alerts.push({id:'groom',icon:'✂️',title:'Grooming due',text:groom.map(x=>esc(x.name)).join(', '),private:true});
-  if(weekdayIndex(t)===6&&!localStorage.getItem(pk('review:'+weekDates(t)[0])))alerts.push({id:'review',icon:'🗓️',title:'Weekly review',text:'Your numbers are ready in the Life tab. Add one win, one problem and one next step.',private:true});
+  if(weekdayIndex(t)===6&&!localStorage.getItem(pk('review:'+weekDates(t)[0])))alerts.push({id:'review',icon:'🗓️',title:'Weekly review',text:'Your numbers are ready in Reports, under Weekly. Add one win, one problem and one next step.',private:true});
   return alerts.filter(a=>localStorage.getItem(pk('alert_off_'+a.id))!==t);
 }
 
-// ── Weekly review ─────────────────────────────────────────────────────────────
-let reviewDate=null;
-function weekDates(ds){ // Monday to Sunday
-  const mon=new Date(ds+'T12:00:00');mon.setDate(mon.getDate()-weekdayIndex(ds));
-  return[0,1,2,3,4,5,6].map(i=>{const d=new Date(mon);d.setDate(d.getDate()+i);return isoDate(d);});
+// ── Top 3: written on the Life tab for tomorrow, ticked on the Today tab ───────
+const getTop3=ds=>getList('top3:'+ds);
+function renderTop3Edit(){
+  const d=new Date();d.setDate(d.getDate()+1);
+  const ds=isoDate(d),list=getTop3(ds);
+  // The date is fixed when drawn, so a plan typed just after midnight still goes to the day it was meant for
+  document.getElementById('top3Edit').innerHTML=`<div class="md-note">For ${fmt(ds)}</div>`+[0,1,2].map(i=>`<label>${i+1}<input type="text" maxlength="120" value="${esc(list[i]?.t||'')}" onchange="saveTop3('${ds}',${i},this.value)"></label>`).join('');
 }
-function getReview(monday){return JSON.parse(localStorage.getItem(pk('review:'+monday))||'{}');}
-function saveReview(field,val){
-  const key=pk('review:'+weekDates(reviewDate)[0]);
-  const r={...JSON.parse(localStorage.getItem(key)||'{}'),[field]:val.trim()};
-  if(r.win||r.problem||r.next)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key);
-  showSaveDot();renderGoalAlerts();
+function saveTop3(ds,i,val){
+  const saved=getTop3(ds),list=[0,1,2].map(n=>saved[n]||{t:'',done:false});
+  list[i]={t:val.trim(),done:false};
+  if(list.some(x=>x.t))saveList('top3:'+ds,list);else localStorage.removeItem(pk('top3:'+ds));
+  showSaveDot();renderTop3();
 }
-function moveReview(weeks){
-  const d=new Date(reviewDate+'T12:00:00');d.setDate(d.getDate()+weeks*7);
-  if(weekDates(isoDate(d))[0]<=today()){reviewDate=isoDate(d);renderReview();}
+function toggleTop3(i){
+  const list=getTop3(currentDate);list[i].done=!list[i].done;
+  saveList('top3:'+currentDate,list);renderTop3();
+  document.querySelector(`[data-top="${i}"]`).focus({preventScroll:true});
 }
-const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-function getWeekStats(dates){
-  const days=dates.map(getMyDay),count=f=>days.filter(f).length;
-  const mins=k=>days.filter(e=>e[k]&&(officeTime(e)||!e.officeIn||!e.officeOut)).map(e=>{const[h,m]=e[k].split(':').map(Number);return h*60+m;});
-  const cals=dates.map(d=>{const x=getDayData(d);return['breakfast','lunch','dinner','extra','fullday'].flatMap(m=>x[m]||[]).reduce((s,i)=>s+i.cal,0);}).filter(c=>c>0);
-  const kg=getWeightLog().filter(e=>e.date>=dates[0]&&e.date<=dates[6]);
-  const sleeps=days.map(sleepMinutes).filter(m=>m!==null);
-  return{sleep:avgOf(sleeps),gym:count(e=>e.move==='gym'),
-    family:count(e=>e.family),tough:count(e=>e.tough),
-    officeIn:avgOf(mins('officeIn')),officeOut:avgOf(mins('officeOut')),office:days.reduce((s,e)=>s+(officeTime(e)?.net||0),0),focus:days.reduce((s,e)=>s+(e.focus||0),0),
-    cal:avgOf(cals),kg:kg.length>1?Math.round((kg[kg.length-1].kg-kg[0].kg)*10)/10:null};
-}
-const minsToTime=m=>fmtTime(String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m)%60).padStart(2,'0'));
-function renderReview(){
-  const dates=weekDates(reviewDate),s=getWeekStats(dates),r=getReview(dates[0]);
-  const prev=new Date(dates[0]+'T12:00:00');prev.setDate(prev.getDate()-7);
-  const lastNext=getReview(isoDate(prev)).next;
-  const tiles=[
-    ['😴',s.sleep===null?'–':fmtSleep(s.sleep),'average sleep'],
-    ['🏋️',s.gym,'gym days'],
-    ['🎯',s.focus?s.focus+' h':'–','focused work'],
-    ['💼',s.office?fmtSleep(s.office):'–','net office time'],
-    ['🟢',s.officeIn===null?'–':minsToTime(s.officeIn),'reached office'],
-    ['🔴',s.officeOut===null?'–':minsToTime(s.officeOut),'left office'],
-    ['🍽️',s.cal===null?'–':Math.round(s.cal),'kcal a day'],
-    ['⚖️',s.kg===null?'–':(s.kg>0?'+':'')+s.kg+' kg','weight change'],
-    ['👨‍👩‍👧',s.family,'family days'],
-    ['🌧️',s.tough,'tough days'],
-  ];
-  document.getElementById('reviewBody').innerHTML=`
-    <div class="life-week"><button class="nav-btn" aria-label="Previous week" onclick="moveReview(-1)">‹</button><strong>${shortDate(dates[0])} – ${shortDate(dates[6])}</strong><button class="nav-btn" aria-label="Next week" onclick="moveReview(1)"${dates[6]>=today()?' disabled':''}>›</button></div>
-    ${lastNext?`<div class="md-note">Last week's next step: <strong>${esc(lastNext)}</strong></div>`:''}
-    ${weekGrid(dates)}
-    <div class="stat-tiles">${tiles.map(([i,v,l])=>`<div><span>${i}</span><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-    <div class="life-form">${[['win','🏆 One win'],['problem','🧩 One problem'],['next','👣 One next step']].map(([f,l])=>`<label>${l}<textarea rows="2" maxlength="500" onchange="saveReview('${f}',this.value)">${esc(r[f]||'')}</textarea></label>`).join('')}</div>`;
+function renderTop3(){
+  const rows=getTop3(currentDate).map((x,i)=>({...x,i})).filter(x=>x.t);
+  document.getElementById('top3Card').hidden=!rows.length;
+  document.getElementById('top3Today').innerHTML=rows.map(x=>`<div class="life-row${x.done?' finished':''}"><button class="tick${x.done?' on':''}" data-top="${x.i}" aria-pressed="${x.done}" aria-label="Done: ${esc(x.t)}" onclick="toggleTop3(${x.i})"></button><div class="life-main"><div class="life-name">${esc(x.t)}</div></div></div>`).join('');
 }
 
-function renderLife(){
-  reviewDate=currentDate;
-  document.querySelectorAll('.life-date').forEach(el=>{el.textContent=currentDate===today()?'Today':fmt(currentDate);});
-  renderReview();renderMyDay();Object.keys(LIFE_LISTS).forEach(k=>renderLifeList(k));
-}
+function renderLife(){renderTop3Edit();renderLifeList('life_goals');renderLifeList('followups');}

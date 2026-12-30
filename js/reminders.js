@@ -100,7 +100,7 @@ function checkWaterReminder(){
   const lastLog=parseInt(localStorage.getItem(pk('water_last_log'))||'0',10);
   if(nowMs-lastLog>=60*60*1000){
     localStorage.setItem(pk('water_notif_at'),nowMs.toString());
-    showNotif('💧 Drink water!','No water logged in the last hour. Stay hydrated — aim for 8+ glasses today!');
+    showNotif('💧 Drink water!',`No water logged in the last hour. Your goal is ${waterGoal()/4} L today.`);
   }
 }
 

@@ -6,7 +6,7 @@ function renderDay(){
   document.getElementById('nextDay').disabled=currentDate>=t;
   renderDateStrip7();
   renderFullDayModeUI();renderMeals();renderTotals();renderWaterGlasses();renderFastingBanner();
-  renderSuggestions();renderCalBalance();renderStreaks();renderWeeklyChart();
+  renderSuggestions();renderTop3();
   renderCopyYesterdayBanner();foldMyDay();
 }
 function fmt(d){const o=new Date(d+'T00:00:00');return o.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
@@ -27,14 +27,14 @@ function renderWaterGlasses(){
   const w=getWater();
   const el=document.getElementById('wgStripNew');
   if(el){
-    const show=Math.max(8,w+2);
+    const show=Math.max(waterGoal(),w+1);
     el.innerHTML=Array.from({length:show},(_,i)=>{
       const full=i<w;
       return`<div class="wg-s${full?' wg-full':''}" onclick="${full?'addWater(-1)':'addWater(1)'}" title="${full?'Remove a glass':'Add a glass'}"><div class="wg-s-fill" style="height:${full?100:0}%"></div></div>`;
     }).join('');
   }
   const cnEl=document.getElementById('waterCountNew');
-  if(cnEl)cnEl.textContent=(w*250)+' ml ('+w+(w===1?' glass':' glasses')+')';
+  if(cnEl)cnEl.textContent=(w*250)+' of '+waterGoal()*250+' ml'+(w>=waterGoal()?' ✓':'');
   renderWaterSmall();
 }
 
@@ -76,9 +76,6 @@ function renderTotals(){
       }).join('');
     }else{bars.innerHTML='';}
   }
-  // Update food sugar in body tab
-  const fse=document.getElementById('foodSugarToday');
-  if(fse)fse.textContent=Math.round(s)+'g';
   // ── Calorie ring ──
   const goalCal=g.cal||2000;
   const goalLbl=document.getElementById('ringGoalLbl');
@@ -112,17 +109,6 @@ function renderWaterSmall(){
   if(el)el.textContent=ml+' ml ('+w+' glass'+(w===1?'':'es')+')';
   const mb=document.getElementById('waterMinusBtn');
   if(mb)mb.disabled=w===0;
-}
-
-function renderWater(){
-  const w=getWater();
-  const ml=w*250;
-  const infoEl=document.getElementById('waterInfoBig');
-  if(infoEl)infoEl.textContent=ml+' ml';
-  const glassEl=document.getElementById('waterGlassesBig');
-  if(glassEl)glassEl.textContent=w+' / 20 glasses · Goal: 2–5 L/day';
-  const bar=document.getElementById('waterProgressBar');
-  if(bar)bar.style.width=Math.min(100,Math.round(ml/5000*100))+'%';
 }
 
 // ── Fasting ───────────────────────────────────────────────────────────────────

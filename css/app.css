@@ -297,8 +297,8 @@ body.glass-mode .goal-alert{background:rgba(0,0,0,var(--glass-a,0.58));backdrop-
 #scanStatus{font-size:13px;text-align:center;margin-top:10px;min-height:18px;}
 /* ── My Day ── */
 button.period-btn{font-family:inherit;}
-#myDayCard .period-toggle,#tab-life .period-toggle,#gymDayPicks{margin-bottom:10px;}
-#myDayCard .period-btn,#tab-life .period-btn,#gymDayPicks .period-btn{font-size:12px;padding:10px 6px;}
+#myDayCard .period-toggle,#gymDayPicks{margin-bottom:10px;}
+#myDayCard .period-btn,#gymDayPicks .period-btn{font-size:12px;padding:10px 6px;}
 .md-tough{flex:none!important;}
 .md-label{font-size:12px;font-weight:600;margin:12px 0 6px;}
 .md-times{display:flex;flex-wrap:wrap;gap:8px;}
@@ -307,7 +307,7 @@ button.period-btn{font-family:inherit;}
 .md-times input{margin-top:4px;padding:10px 6px;font-size:13px;}
 .md-note{font-size:12px;color:var(--text);opacity:.85;line-height:1.5;margin:8px 0;}
 #myDayCard summary{font-size:12px;cursor:pointer;padding:8px 0;}
-#myDayCard .period-btn:not(.active),#tab-life .period-btn:not(.active),#gymDayPicks .period-btn:not(.active){color:var(--text);}
+#myDayCard .period-btn:not(.active),#gymDayPicks .period-btn:not(.active){color:var(--text);}
 .md-note:empty{display:none;}
 /* ── Gym and Life ── */
 #gymDayPicks{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;}
@@ -319,7 +319,7 @@ button.period-btn{font-family:inherit;}
 .gym-done{font-size:14px;margin-top:8px;display:flex;align-items:center;gap:10px;}
 .gym-pick{display:flex;align-items:center;gap:10px;flex:1;min-width:0;margin:0;font-size:14px;color:var(--text);}
 .gym-pick input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;}
-#gymCard summary,#tab-life .card>details>summary{font-size:13px;font-weight:600;cursor:pointer;padding:12px 0 6px;}
+#gymCard summary,#tab-reports .card>details>summary{font-size:13px;font-weight:600;cursor:pointer;padding:12px 0 6px;}
 .gym-nums{display:flex;flex-wrap:wrap;gap:8px;}
 .gym-nums label{flex:1 1 56px;min-width:0;color:var(--text);margin-top:8px;}
 .gym-nums input{margin-top:4px;}
@@ -333,7 +333,7 @@ button.period-btn{font-family:inherit;}
 .life-form label{display:block;color:var(--text);}
 .life-form input,.life-form textarea{display:block;width:100%;margin-top:4px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit;color-scheme:dark;}
 .life-week{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
-#tab-life .stat-row,#gymHist .stat-row{font-size:13px;gap:10px;}
+#tab-reports .stat-row,#gymHist .stat-row{font-size:13px;gap:10px;}
 /* ── Picture tiles, ticks and week chart ── */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:12px 6px;margin:8px 0 12px;}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:var(--text);font-family:inherit;padding:2px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -418,3 +418,30 @@ body.text-big .meals-tiles{grid-template-columns:repeat(2,1fr);}
 #officeRest .active::before{content:'✓ ';}
 #officeRest .period-toggle{flex-wrap:wrap;}
 #officeRest .period-btn{white-space:nowrap;}
+/* ── Reports, Profile and the health window ── */
+[hidden]{display:none!important;}
+button.sub-tab,button.period-btn{font-family:inherit;}
+.tiles-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.lit .ring>span{filter:none;opacity:1;}
+.bars{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;height:92px;margin-top:6px;}
+.bars.many{gap:2px;}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;}
+.bar-days b{display:block;font-size:12px;}
+.bars i{width:100%;border-radius:4px 4px 0 0;background:var(--accent);}
+.bars i.warn{background:var(--accent2);}
+.bars hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px dashed var(--text);opacity:.6;}
+.bar-days{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:4px;margin-bottom:6px;}
+.bar-days small{flex:1;text-align:center;font-size:11px;opacity:.8;}
+.bar-days small:first-child:nth-last-child(2){text-align:left;}
+.bar-days small:nth-child(2):last-child{text-align:right;}
+.bar-days .now{color:var(--accent);font-weight:800;opacity:1;}
+.pro-head{display:flex;align-items:center;gap:12px;}
+.pro-head>div{flex:1;min-width:0;overflow-wrap:anywhere;}
+#profileDisplayName{font-size:19px;font-weight:800;}
+.pro-photo{flex:none;width:76px;height:76px;padding:0;border:3px solid var(--accent);border-radius:50%;overflow:hidden;background:var(--input-bg);color:var(--accent);font-family:inherit;font-size:32px;font-weight:800;cursor:pointer;}
+.pro-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.sleep-bar.plain::after{display:none;}
+.due-row{width:100%;background:none;border-width:0 0 1px;color:var(--text);font-family:inherit;text-align:left;cursor:pointer;}
+.due-row .life-main span{display:block;}
+.tag{flex:none;font-size:12px;padding:4px 9px;border-radius:9px;background:var(--border);}
+.tag.late{background:var(--accent2);color:#0b0e17;}

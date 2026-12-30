@@ -1,6 +1,6 @@
 // ── Weekly Report PDF ─────────────────────────────────────────────────────────
-function getWeeklyPdfRows(){
-  return getWeeklyReportStats().dayScores.map(({ds,hasLog})=>{
+function getWeeklyPdfRows(dates){
+  return getWeeklyReportStats(dates).dayScores.map(({ds,hasLog})=>{
     const data=getDayData(ds);
     const r={ds,hasLog,cal:0,p:0,c:0,f:0,s:0,water:getWater(ds)*0.25};
     ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(i=>{r.cal+=i.cal;r.p+=(i.p||0);r.c+=(i.c||0);r.f+=(i.f||0);r.s+=(i.s||0);}));
@@ -10,10 +10,10 @@ function getWeeklyPdfRows(){
 
 function downloadWeeklyPDF(){
   if(!window.jspdf){toast('PDF library not loaded. Check your internet and reopen the app.');return;}
-  const stats=getWeeklyReportStats();
-  if(!stats.loggedDays){toast('Log at least one day this week first');return;}
-  const rows=getWeeklyPdfRows();
+  const dates=weekDates(reviewDate),stats=getWeeklyReportStats(dates);
+  const rows=getWeeklyPdfRows(dates);
   const logged=rows.filter(r=>r.hasLog);
+  if(!logged.length){toast('No food logged in this week. Tap ‹ for the week before');return;}
   const trends=getTrends28();
   const goals=getGoals();
   const info=getProfileInfo();
@@ -38,10 +38,10 @@ function downloadWeeklyPDF(){
   y+=3;
 
   heading('Report card');
-  row('Overall',stats.grade+' ('+stats.score+'/100)');
-  row('Calorie accuracy',Math.round(stats.avgAdh)+'%');
-  row('Days logged',stats.loggedDays+' of 7');
-  row('Days with 4+ glasses of water',stats.goodWaterDays+' of 7');
+  row('Overall',stats.score===null?'Not enough full days yet':stats.grade+' ('+stats.score+'/100)');
+  if(stats.score!==null)row('Calorie accuracy',Math.round(stats.avgAdh)+'%');
+  row('Days logged',stats.loggedDays+' of '+stats.doneDays+' finished');
+  row('Days on the water goal of '+waterGoal()/4+' L',stats.goodWaterDays+' of '+stats.doneDays+' finished');
 
   heading('Daily log');
   const cols=[['Calories','cal',72,''],['Protein','p',94,'g'],['Carbs','c',115,'g'],['Fat','f',135,'g'],['Sugar','s',156,'g'],['Water','water',W-M-2,' L']];
@@ -63,7 +63,7 @@ function downloadWeeklyPDF(){
   [['cal',''],['p','g'],['c','g'],['f','g']].forEach(([k,u],i)=>text(goals[k]?goals[k]+u:'-',cols[i][2],{size:9,align:'right',color:[95,95,95]}));
   y+=5;
 
-  heading('4-week trend (average calories on logged days)');
+  heading('Last 4 weeks up to today (average calories on logged days)');
   const max=Math.max(trends.goalCal*1.3,...trends.weeks.map(w=>w.avg||0));
   const bx=M+48,bw=88;
   const top=y-4;

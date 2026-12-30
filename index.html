@@ -164,7 +164,11 @@
     </button>
   </div>
 
-  <!-- My Day (left out of the Save as JPG image) -->
+  <!-- Top 3 and My Day (left out of the Save as JPG image) -->
+  <div class="card" id="top3Card" data-html2canvas-ignore hidden>
+    <div class="card-title">✅ Top 3</div>
+    <div id="top3Today"></div>
+  </div>
   <div class="card" id="myDayCard" data-html2canvas-ignore>
     <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <button id="mdToggle" aria-controls="mdBody" onclick="foldMyDay(!myDayFolded)"></button>
@@ -183,7 +187,7 @@
       <div class="md-label">Energy</div>
       <div class="tiles"><button class="tile" data-md="energy:low" onclick="toggleMyDay('energy','low')"><span class="ring"><span>😫</span></span><span class="tile-name">Low</span></button><button class="tile" data-md="energy:ok" onclick="toggleMyDay('energy','ok')"><span class="ring"><span>🙂</span></span><span class="tile-name">OK</span></button><button class="tile" data-md="energy:good" onclick="toggleMyDay('energy','good')"><span class="ring"><span>😄</span></span><span class="tile-name">Good</span></button></div>
       <div class="md-label">Movement</div>
-      <div class="tiles"><button class="tile" data-md="move:gym" onclick="toggleMyDay('move','gym')"><span class="ring"><span>🏋️</span></span><span class="tile-name">Gym</span></button><button class="tile" data-md="move:light" onclick="toggleMyDay('move','light')"><span class="ring"><span>🚶</span></span><span class="tile-name">Light</span></button><button class="tile" data-md="move:rest" onclick="toggleMyDay('move','rest')"><span class="ring"><span>😌</span></span><span class="tile-name">Rest</span></button></div>
+      <div class="tiles"><button class="tile" data-md="move:gym" onclick="switchMainTab('gym')"><span class="ring"><span>🏋️</span></span><span class="tile-name">Gym</span><small>from Gym tab</small></button><button class="tile" data-md="move:light" onclick="toggleMyDay('move','light')"><span class="ring"><span>🚶</span></span><span class="tile-name">Light</span></button><button class="tile" data-md="move:rest" onclick="toggleMyDay('move','rest')"><span class="ring"><span>😌</span></span><span class="tile-name">Rest</span></button></div>
     </div>
     <div class="md-label">🏢 Office</div>
     <div class="md-times">
@@ -197,19 +201,11 @@
       <div class="period-toggle" role="group" aria-label="Other break time"><button class="period-btn" data-md="brk:0" onclick="toggleMyDay('brk',0)">None</button><button class="period-btn" data-md="brk:30" onclick="toggleMyDay('brk',30)">½ h</button><button class="period-btn" data-md="brk:60" onclick="toggleMyDay('brk',60)">1 h</button><button class="period-btn" data-md="brk:120" onclick="toggleMyDay('brk',120)">2 h</button></div>
     </div>
     <div id="officeSum" role="status"></div>
-    <div class="md-label">Done today</div>
-    <div class="tiles">
-      <button class="tile md-extra" data-md="faceAm" onclick="toggleMyDay('faceAm',true)"><span class="ring"><span>🧼</span></span><span class="tile-name">Morning routine</span></button>
-      <button class="tile" data-md="faceNight" onclick="toggleMyDay('faceNight',true)"><span class="ring"><span>🌙</span></span><span class="tile-name">Night face care</span></button>
-      <button class="tile" data-md="family" onclick="toggleMyDay('family',true)"><span class="ring"><span>👨‍👩‍👧</span></span><span class="tile-name">Family time</span></button>
+    <div class="md-times">
+      <label>Focused hours (client work and reviews)<input type="number" id="wdFocus" min="0" max="16" step="0.5" inputmode="decimal" placeholder="0" onchange="saveFocus(this.value)"></label>
     </div>
-    <details><summary>📊 Last 7 days and sleep target</summary>
-      <div id="mdWeek"></div>
-      <div class="md-times">
-        <label>Target bedtime<input type="time" id="mdTargetBed" onchange="saveSleepTarget()"></label>
-        <label>Target wake-up<input type="time" id="mdTargetWake" onchange="saveSleepTarget()"></label>
-      </div>
-    </details>
+    <div class="md-label">Habits today</div>
+    <div id="groomToday"></div>
     </div>
   </div>
 
@@ -327,102 +323,7 @@
     <div id="suggestionsList"><div class="empty" style="padding:4px 0;">Log meals to get suggestions</div></div>
   </div>
 
-  <!-- Calorie Balance -->
-  <div class="card" id="calBalanceCard">
-    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
-      <span>⚖️ Calorie Balance</span>
-      <button class="btn-sm" style="font-size:11px;padding:4px 10px;" onclick="openBalanceDrawer()">Details</button>
-    </div>
-    <div id="calBalanceSummary"></div>
-  </div>
-
-  <!-- Streaks & Badges -->
-  <div class="card" id="streaksCard">
-    <div class="card-title">🔥 Streaks &amp; Badges</div>
-    <div id="streaksBody"><div class="empty">Log meals to build streaks</div></div>
-  </div>
-
-  <!-- Weekly Progress Chart -->
-  <div class="card" id="weeklyChartCard">
-    <div class="card-title" style="margin-bottom:10px;">📊 Weekly Progress</div>
-    <div id="weeklyChartBody"></div>
-  </div>
-
-  <div style="display:flex;gap:8px;">
-    <button class="btn-s" style="flex:1;margin-top:0;" id="resetDayBtn">Clear Today's Log</button>
-    <button class="btn-s" style="margin-top:0;padding:12px 14px;flex-shrink:0;width:auto;" onclick="openShareCard()" title="Share day summary">📤 Share</button>
-  </div>
-</div>
-</div>
-
-<!-- HISTORY TAB -->
-<div id="tab-history" class="tab-pane">
-<div class="app">
-  <div class="period-toggle">
-    <div class="period-btn active" id="period-7" onclick="setPeriod(7)">7 Days</div>
-    <div class="period-btn" id="period-30" onclick="setPeriod(30)">30 Days</div>
-    <div class="period-btn" id="period-report" onclick="setPeriod('report')">Report</div>
-  </div>
-  <div class="card" id="insightsCard">
-    <div class="card-title">💡 Insights · last 7 days vs previous 7</div>
-    <div id="insightsBody"></div>
-  </div>
-  <div class="card" id="trendsCard">
-    <div class="card-title">📈 4-week trends</div>
-    <div id="trendsBody"></div>
-  </div>
-  <div class="card" id="histTrendCard">
-    <div class="card-title">Calorie Trend</div>
-    <div class="chart-wrap"><canvas id="histChart"></canvas></div>
-  </div>
-  <div class="card" id="histMacroCard">
-    <div class="card-title">Macros Trend</div>
-    <div class="chart-wrap"><canvas id="macroTrendChart"></canvas></div>
-  </div>
-  <div class="card" id="histSplitCard" style="display:flex;gap:12px;align-items:center;">
-    <div style="flex:1;min-width:0;">
-      <div class="card-title">Macro Split</div>
-      <div class="chart-wrap" style="height:160px;"><canvas id="macroDonutChart"></canvas></div>
-    </div>
-    <div id="macroDonutLegend" style="font-size:12px;line-height:2;flex-shrink:0;"></div>
-  </div>
-  <div class="card" style="overflow-x:auto;">
-    <div class="card-title">Daily Summary</div>
-    <table class="hist-table">
-      <thead><tr><th>Date</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr></thead>
-      <tbody id="histTableBody"></tbody>
-    </table>
-  </div>
-  <div class="card">
-    <div class="card-title">Exercise Log</div>
-    <div id="histExercise"></div>
-  </div>
-  <!-- Health Report (shown when period=report) -->
-  <div id="healthReportSection" style="display:none;">
-    <div class="card">
-      <div class="card-title">🏅 Weekly Report Card</div>
-      <div id="weeklyReportCardBody"></div>
-      <button class="btn-p" onclick="downloadWeeklyPDF()">📄 Download weekly PDF</button>
-    </div>
-    <div class="card">
-      <div class="card-title">📊 Weekly Calorie Balance</div>
-      <div class="chart-wrap"><canvas id="balanceChart"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-title">📋 Net Balance Summary</div>
-      <div id="reportSummary"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">🩺 Health Indicators</div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Indicative only. Consult a doctor for diagnosis.</div>
-      <div id="healthIndicators"></div>
-    </div>
-    <div class="card">
-      <div class="card-title">📆 Monthly Excess Pool</div>
-      <div id="monthlyPoolDisplay"></div>
-      <button class="btn-s" style="margin-top:8px;" onclick="clearMonthlyPool()">Clear Monthly Pool</button>
-    </div>
-  </div>
+    <button class="btn-s" style="margin-top:0;" id="resetDayBtn">Clear Today's Log</button>
 </div>
 </div>
 
@@ -465,245 +366,117 @@
 </div>
 </div>
 
-<!-- BODY TAB -->
-<div id="tab-body" class="tab-pane">
+<!-- REPORTS TAB (read only, except the weekly notes) -->
+<div id="tab-reports" class="tab-pane">
 <div class="app">
-  <div class="sub-tabs">
-    <div class="sub-tab active" onclick="switchBodySub('weight')">⚖️ BMI</div>
-    <div class="sub-tab" onclick="switchBodySub('water')">💧 Water</div>
-    <div class="sub-tab" onclick="switchBodySub('sugar')">🩸 Sugar</div>
-    <div class="sub-tab" onclick="switchBodySub('bp')">❤️ BP</div>
-    <div class="sub-tab" onclick="switchBodySub('fat')">📊 Fat%</div>
-    <div class="sub-tab" onclick="switchBodySub('medrecords')">🧪 Lab</div>
+  <div class="sub-tabs" id="repTabs">
+    <button class="sub-tab" data-rep="food" onclick="switchReport('food')">🍽️ Food</button>
+    <button class="sub-tab" data-rep="gym" onclick="switchReport('gym')">🏋️ Gym</button>
+    <button class="sub-tab" data-rep="work" onclick="switchReport('work')">😴 Sleep and office</button>
+    <button class="sub-tab" data-rep="health" onclick="switchReport('health')">🩺 Health</button>
+    <button class="sub-tab" data-rep="weekly" onclick="switchReport('weekly')">🗓️ Weekly</button>
+  </div>
+  <div class="period-toggle" id="repPeriod">
+    <button class="period-btn" id="period-7" onclick="setPeriod(7)">7 days</button>
+    <button class="period-btn" id="period-30" onclick="setPeriod(30)">30 days</button>
   </div>
 
-  <!-- Weight/BMI -->
-  <div id="body-weight">
-    <div class="card">
-      <div class="card-title">Log Weight</div>
-      <div class="weight-entry-row">
-        <div><label style="margin:0 0 4px;">Weight (kg)</label><input type="number" id="weightInput" placeholder="e.g. 72.5" step="0.1"></div>
-        <button class="btn-sm" onclick="logWeight()">Save</button>
-      </div>
-      <div class="two-col" style="margin-bottom:4px;">
-        <div><label style="margin:0 0 4px;">Height (cm)</label><input type="number" id="heightInput" placeholder="e.g. 170" oninput="saveHeight()"></div>
-        <div><label style="margin:0 0 4px;">Target BMI</label><input type="number" id="targetBMI" placeholder="e.g. 22" step="0.1" oninput="saveTargetBMI()"></div>
-      </div>
+  <div id="rep-food">
+  <div class="card">
+    <div class="card-title">🔥 Calories</div>
+    <div id="repCalories"></div>
+  </div>
+  <div class="card" id="insightsCard">
+    <div class="card-title">💡 Insights · last 7 days vs previous 7</div>
+    <div id="insightsBody"></div>
+  </div>
+  <div class="card" id="trendsCard">
+    <div class="card-title">📈 4-week trends</div>
+    <div id="trendsBody"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🏅 Streaks &amp; Badges</div>
+    <div id="streaksBody"></div>
+  </div>
+  <div class="card" id="histMacroCard">
+    <div class="card-title">Macros Trend</div>
+    <div class="chart-wrap"><canvas id="macroTrendChart"></canvas></div>
+  </div>
+  <div class="card" id="histSplitCard" style="display:flex;gap:12px;align-items:center;">
+    <div style="flex:1;min-width:0;">
+      <div class="card-title">Macro Split</div>
+      <div class="chart-wrap" style="height:160px;"><canvas id="macroDonutChart"></canvas></div>
     </div>
-    <div class="card">
-      <div class="card-title">Waist</div>
-      <div class="weight-entry-row">
-        <div><label style="margin:0 0 4px;" for="waistInput">Waist at the navel (cm)</label><input type="number" id="waistInput" step="0.5" inputmode="decimal"></div>
-        <button class="btn-sm" onclick="saveWaist()">Save</button>
-      </div>
-      <div id="waistHist"></div>
-    </div>
-    <div class="card" id="bmiCard" style="display:none;">
-      <div class="card-title">BMI Analysis <span style="font-size:10px;color:var(--muted);">(Indian WHO Thresholds)</span></div>
-      <div class="bmi-ring">
-        <div class="bmi-circle" id="bmiCircle">
-          <div class="bmi-val" id="bmiValue">—</div>
-          <div class="bmi-label">BMI</div>
-        </div>
-      </div>
-      <div class="bmi-status" id="bmiStatus">—</div>
-      <div class="bmi-bar-wrap" style="margin-top:14px;"><div class="bmi-bar-marker" id="bmiMarker" style="left:0%;"></div></div>
-      <div class="bmi-range-row"><span>16</span><span>18.5</span><span>23</span><span>27.5</span><span>35</span></div>
-      <div class="divider"></div>
-      <div id="bmiTargetInfo"></div>
-      <div class="divider"></div>
-      <div class="card-title" style="margin-bottom:6px;">Indian WHO Ranges</div>
-      <div class="stat-row"><span class="sr-label">Underweight</span><span class="sr-val" style="color:#5b9cf6;">Below 18.5</span></div>
-      <div class="stat-row"><span class="sr-label">Normal weight</span><span class="sr-val" style="color:var(--accent);">18.5 – 22.9</span></div>
-      <div class="stat-row"><span class="sr-label">Overweight</span><span class="sr-val" style="color:var(--accent2);">23.0 – 27.4</span></div>
-      <div class="stat-row"><span class="sr-label">Obese</span><span class="sr-val" style="color:var(--danger);">≥ 27.5</span></div>
-    </div>
-    <div class="card" id="weightGoalCard" style="display:none;">
+    <div id="macroDonutLegend" style="font-size:12px;line-height:2;flex-shrink:0;"></div>
+  </div>
+  <div class="card" style="overflow-x:auto;">
+    <div class="card-title">Daily Summary</div>
+    <table class="hist-table">
+      <thead><tr><th>Date</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr></thead>
+      <tbody id="histTableBody"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;"><span>⚖️ Calorie balance</span><button class="btn-sm" style="font-size:11px;padding:4px 10px;" onclick="openBalanceDrawer()">Details</button></div>
+    <div id="calBalanceSummary"></div>
+    <div class="md-label">Last 30 days, over or under your goal</div>
+    <div class="chart-wrap"><canvas id="balanceChart"></canvas></div>
+    <div id="reportSummary"></div>
+    <details><summary>📆 Monthly pool</summary>
+      <div id="monthlyPoolDisplay"></div>
+      <button class="btn-s" style="margin-top:8px;" onclick="clearMonthlyPool()">Clear Monthly Pool</button>
+    </details>
+  </div>
+  </div>
+
+  <div id="rep-gym">
+  <div class="card">
+    <div class="card-title">🏋️ Minutes of exercise</div>
+    <div id="repGym"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Weight lifted</div>
+    <div id="repLifts"></div>
+  </div>
+  </div>
+
+  <div id="rep-work">
+  <div class="card">
+    <div class="card-title">😴 Sleep hours</div>
+    <div id="repSleep"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🏢 Net office hours</div>
+    <div id="repOffice"></div>
+  </div>
+  </div>
+
+  <div id="rep-health">
+  <div class="card">
+    <div class="card-title">⚖️ Weight</div>
+    <div id="repWeight"></div>
+    <div class="weight-chart-wrap"><canvas id="weightChart"></canvas></div>
+  </div>
+  <div class="card" id="weightGoalCard" style="display:none;">
       <div class="card-title">🎯 Goal Progress</div>
       <div id="weightGoalBody"></div>
     </div>
-    <div class="card">
-      <div class="card-title">Weight History</div>
-      <div class="weight-chart-wrap"><canvas id="weightChart"></canvas></div>
-      <div style="overflow-x:auto;margin-top:10px;"><table class="wh-table" id="weightHistTable"></table></div>
-    </div>
+  <div class="card">
+      <div class="card-title">🩺 Health Indicators</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Indicative only. Consult a doctor for diagnosis.</div>
+      <div id="healthIndicators"></div>
+  </div>
   </div>
 
-  <!-- Water -->
-  <div id="body-water" style="display:none;">
-    <div class="card">
-      <div class="card-title">Today's Water Intake</div>
-      <div id="waterInfoBig" style="font-size:36px;font-weight:800;color:#5fb878;text-align:center;margin:12px 0 4px;">0 ml</div>
-      <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:16px;" id="waterGlassesBig">0 / 20 glasses · Goal: 2–5 L/day</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <button class="btn-sm" style="padding:12px;font-size:14px;" onclick="addWater(1)">+ 250 ml<br><span style="font-size:10px;opacity:.7;">1 glass</span></button>
-        <button class="btn-sm" style="padding:12px;font-size:14px;" onclick="addWater(2)">+ 500 ml<br><span style="font-size:10px;opacity:.7;">2 glasses</span></button>
-        <button class="btn-sm" style="padding:12px;font-size:14px;" onclick="addWater(4)">+ 1 Litre<br><span style="font-size:10px;opacity:.7;">4 glasses</span></button>
-        <button class="btn-sm" style="padding:12px;font-size:14px;" onclick="addWater(8)">+ 2 Litres<br><span style="font-size:10px;opacity:.7;">8 glasses</span></button>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <button class="btn-sm" style="flex:1;background:var(--border);color:var(--muted);" onclick="addWater(-1)">− 250 ml</button>
-        <button class="btn-sm" style="flex:1;background:var(--border);color:var(--muted);" onclick="setWater(0)">Reset</button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <input type="number" id="waterCustomBig" placeholder="Enter ml (e.g. 350)" min="1" max="5000" step="50"
-          style="flex:1;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px;font-size:14px;outline:none;">
-        <button class="btn-sm" style="padding:8px 14px;font-size:14px;" onclick="addWaterCustom('waterCustomBig')">+ Add</button>
-      </div>
-      <div style="margin-top:12px;">
-        <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
-          <div id="waterProgressBar" style="height:100%;background:linear-gradient(90deg,#5fb878,#3fa05a);border-radius:4px;transition:width .3s;width:0%"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;">
-          <span>0</span><span>1 L</span><span>2 L</span><span>3 L</span><span>4 L</span><span>5 L</span>
-        </div>
-      </div>
-    </div>
+  <div id="rep-weekly">
+  <div class="card">
+    <div class="card-title">🗓️ Weekly report</div>
+    <div id="reviewBody"></div>
   </div>
-
-  <!-- Sugar / Blood Glucose -->
-  <div id="body-sugar" style="display:none;">
-    <div class="card">
-      <div class="card-title">Log Blood Glucose</div>
-      <div class="two-col">
-        <div>
-          <label style="margin-top:0;">Date</label>
-          <input type="text" id="sugarDate" placeholder="YYYY-MM-DD">
-        </div>
-        <div>
-          <label style="margin-top:0;">Time</label>
-          <input type="time" id="sugarTime">
-        </div>
-      </div>
-      <label>Type</label>
-      <select id="sugarType">
-        <option value="fasting">Fasting (morning)</option>
-        <option value="pp">Post-meal 2h (PP)</option>
-        <option value="random">Random</option>
-      </select>
-      <div class="two-col">
-        <div>
-          <label>Value</label>
-          <input type="number" id="sugarValue" placeholder="e.g. 95" step="0.1">
-        </div>
-        <div>
-          <label>Unit</label>
-          <select id="sugarUnit">
-            <option value="mgdl">mg/dL</option>
-            <option value="mmol">mmol/L</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn-p" onclick="logSugar()">Save Reading</button>
-      <div class="divider"></div>
-      <div class="card-title" style="margin-bottom:6px;">Normal Ranges (mg/dL)</div>
-      <div class="stat-row"><span class="sr-label">Fasting Normal</span><span class="sr-val" style="color:var(--accent);">70–100</span></div>
-      <div class="stat-row"><span class="sr-label">Fasting Pre-diabetic</span><span class="sr-val" style="color:var(--accent2);">100–125</span></div>
-      <div class="stat-row"><span class="sr-label">Fasting Diabetic</span><span class="sr-val" style="color:var(--danger);">≥ 126</span></div>
-      <div class="stat-row"><span class="sr-label">Post-meal (PP) Normal</span><span class="sr-val" style="color:var(--accent);">< 140</span></div>
-      <div class="stat-row"><span class="sr-label">PP Pre-diabetic</span><span class="sr-val" style="color:var(--accent2);">140–199</span></div>
-    </div>
-    <div class="card" style="overflow-x:auto;">
-      <div class="card-title">Blood Glucose Log</div>
-      <table class="log-table" id="sugarTable">
-        <thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Value</th><th></th></tr></thead>
-        <tbody id="sugarTableBody"></tbody>
-      </table>
-    </div>
-    <div class="card">
-      <div class="card-title">Today's Sugar from Food</div>
-      <div id="foodSugarToday" style="font-size:28px;font-weight:700;color:#e06cb8;text-align:center;padding:10px 0;">0g</div>
-      <div style="font-size:12px;color:var(--muted);text-align:center;">Daily limit: ~25g (WHO recommendation)</div>
-    </div>
+  <div class="card">
+    <div class="card-title">💾 Save or share</div>
+    <div class="tiles tiles-3 lit"><button class="tile" onclick="downloadWeeklyPDF()"><span class="ring"><span>📄</span></span><span class="tile-name">Week as PDF</span></button><button class="tile" onclick="openShareCard()"><span class="ring"><span>📷</span></span><span class="tile-name">Day as picture</span></button><button class="tile" onclick="exportCSV()"><span class="ring"><span>📥</span></span><span class="tile-name">90 days as CSV</span></button></div>
   </div>
-
-  <!-- Blood Pressure -->
-  <div id="body-bp" style="display:none;">
-    <div class="card">
-      <div class="card-title">Log Blood Pressure</div>
-      <div class="two-col">
-        <div><label style="margin-top:0;">Date</label><input type="text" id="bpDate" placeholder="YYYY-MM-DD"></div>
-        <div><label style="margin-top:0;">Time</label><input type="time" id="bpTime"></div>
-      </div>
-      <div class="two-col" style="margin-top:4px;">
-        <div><label>Systolic (mmHg)</label><input type="number" id="bpSys" placeholder="e.g. 120"></div>
-        <div><label>Diastolic (mmHg)</label><input type="number" id="bpDia" placeholder="e.g. 80"></div>
-      </div>
-      <button class="btn-p" onclick="logBP()">Save Reading</button>
-      <div class="divider"></div>
-      <div class="card-title" style="margin-bottom:6px;">BP Reference Ranges</div>
-      <div class="stat-row"><span class="sr-label">Normal</span><span class="sr-val" style="color:var(--accent);">&lt;120/&lt;80</span></div>
-      <div class="stat-row"><span class="sr-label">Elevated</span><span class="sr-val" style="color:var(--accent2);">120–129/&lt;80</span></div>
-      <div class="stat-row"><span class="sr-label">High Stage 1</span><span class="sr-val" style="color:#e8803d;">130–139/80–89</span></div>
-      <div class="stat-row"><span class="sr-label">High Stage 2</span><span class="sr-val" style="color:var(--danger);">≥140/≥90</span></div>
-    </div>
-    <div class="card" style="overflow-x:auto;">
-      <div class="card-title">BP Log</div>
-      <table class="log-table" id="bpTable">
-        <thead><tr><th>Date</th><th>Time</th><th>Sys</th><th>Dia</th><th>Status</th><th></th></tr></thead>
-        <tbody id="bpTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Body Fat -->
-  <div id="body-fat" style="display:none;">
-    <div class="card">
-      <div class="card-title">Log Body Fat %</div>
-      <div class="two-col">
-        <div><label style="margin-top:0;">Date</label><input type="text" id="fatDate" placeholder="YYYY-MM-DD"></div>
-        <div><label style="margin-top:0;">Body Fat %</label><input type="number" id="fatPct" placeholder="e.g. 22.5" step="0.1"></div>
-      </div>
-      <button class="btn-p" onclick="logFat()">Save</button>
-      <div class="divider"></div>
-      <div class="card-title" style="margin-bottom:6px;">Healthy Ranges</div>
-      <div class="stat-row"><span class="sr-label">Men (Essential)</span><span class="sr-val">2–5%</span></div>
-      <div class="stat-row"><span class="sr-label">Men (Fit)</span><span class="sr-val" style="color:var(--accent);">6–17%</span></div>
-      <div class="stat-row"><span class="sr-label">Men (Acceptable)</span><span class="sr-val">18–24%</span></div>
-      <div class="stat-row"><span class="sr-label">Women (Fit)</span><span class="sr-val" style="color:var(--accent);">14–24%</span></div>
-      <div class="stat-row"><span class="sr-label">Women (Acceptable)</span><span class="sr-val">25–31%</span></div>
-    </div>
-    <div class="card" style="overflow-x:auto;">
-      <div class="card-title">Body Fat History</div>
-      <table class="log-table" id="fatTable">
-        <thead><tr><th>Date</th><th>Body Fat %</th><th></th></tr></thead>
-        <tbody id="fatTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Medical Records -->
-  <div id="body-medrecords" style="display:none;">
-    <div class="card">
-      <div class="card-title">Add Lab Result</div>
-      <div class="two-col">
-        <div><label style="margin-top:0;">Date</label><input type="text" id="medDate" placeholder="YYYY-MM-DD"></div>
-        <div><label style="margin-top:0;">Test</label>
-          <select id="medTest">
-            <option value="hb">Hemoglobin (g/dL)</option>
-            <option value="fbg">Fasting Blood Sugar (mg/dL)</option>
-            <option value="ppbg">PP Blood Sugar (mg/dL)</option>
-            <option value="hba1c">HbA1c (%)</option>
-            <option value="tchol">Total Cholesterol (mg/dL)</option>
-            <option value="ldl">LDL Cholesterol (mg/dL)</option>
-            <option value="hdl">HDL Cholesterol (mg/dL)</option>
-            <option value="trig">Triglycerides (mg/dL)</option>
-            <option value="creat">Creatinine (mg/dL)</option>
-            <option value="tsh">TSH (mIU/L)</option>
-            <option value="uric">Uric Acid (mg/dL)</option>
-            <option value="wbc">WBC Count (×10³/µL)</option>
-          </select>
-        </div>
-      </div>
-      <label>Value</label>
-      <input type="number" id="medValue" placeholder="Enter result" step="0.01">
-      <div id="medRangeHint" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
-      <button class="btn-p" onclick="logMedRecord()">Save Result</button>
-    </div>
-    <div class="card">
-      <div class="card-title">Lab History &amp; Trends</div>
-      <div id="medRecordsList"></div>
-    </div>
   </div>
 </div>
 </div>
@@ -712,38 +485,81 @@
 <div id="tab-life" class="tab-pane">
 <div class="app">
   <div class="card">
-    <div class="card-title">🗓️ Weekly Review</div>
-    <div id="reviewBody"></div>
-  </div>
-  <div class="card">
-    <div class="card-title">💼 Work Day · <span class="life-date"></span></div>
-    <div class="md-times">
-      <label>Focused hours<input type="number" id="wdFocus" min="0" max="16" step="0.5" inputmode="decimal" placeholder="0" onchange="saveFocus(this.value)"></label>
-    </div>
-    <div class="md-label">Before leaving</div>
-    <div class="tiles"><button class="tile" data-md="shutDeadlines" onclick="toggleMyDay('shutDeadlines',true)"><span class="ring"><span>📅</span></span><span class="tile-name">Deadlines checked</span></button><button class="tile" data-md="shutTop3" onclick="toggleMyDay('shutTop3',true)"><span class="ring"><span>📝</span></span><span class="tile-name">Tomorrow's top 3</span></button><button class="tile" data-md="shutMessages" onclick="toggleMyDay('shutMessages',true)"><span class="ring"><span>💬</span></span><span class="tile-name">Messages and handover</span></button></div>
-    <div class="md-note">Focused hours means client work and reviews, not calls or app building.</div>
+    <div class="card-title">🌙 Top 3 for tomorrow</div>
+    <div class="life-form" id="top3Edit"></div>
+    <div class="md-note">Choose before leaving office. They show on the Today tab tomorrow, ready to tick.</div>
   </div>
   <div class="card">
     <div class="card-title">🎯 Goals</div>
     <div id="list-life_goals"></div>
   </div>
   <div class="card">
-    <div class="card-title">🧼 Grooming Routine · <span class="life-date"></span></div>
-    <div id="groomToday"></div>
-    <details><summary>📋 Choose, edit or add habits</summary>
-      <div class="md-note">Start with a few and add one at a time. Use the switch to change your routine.</div>
-      <div id="list-groom_routine"></div>
-    </details>
-  </div>
-  <div class="card">
-    <div class="card-title">🧴 Grooming Products</div>
-    <div id="list-products"></div>
-  </div>
-  <div class="card">
     <div class="card-title">📌 Follow-ups</div>
     <div id="list-followups"></div>
     <div class="md-note">Due follow-ups and products near expiry show on the Today tab.</div>
+  </div>
+</div>
+</div>
+
+<!-- PROFILE TAB -->
+<div id="tab-profile" class="tab-pane">
+<div class="app">
+  <div class="card">
+    <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfilePhoto(this)">
+    <div id="profileCardView">
+      <div class="pro-head">
+        <button class="pro-photo" id="profileAvatarLarge" onclick="triggerPhotoUpload()" aria-label="Change photo"></button>
+        <div><div id="profileDisplayName">Me</div><div class="life-sub" id="profileSubtitle"></div></div>
+        <button class="btn-sm" onclick="openProfileEdit()">✏️ Edit</button>
+      </div>
+      <div class="stat-tiles" id="profileStats"></div>
+      <div id="profileTarget"></div>
+    </div>
+    <!-- Edit mode -->
+    <div id="profileEditForm" style="display:none;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px;">Edit Profile</div>
+      <label>Display Name</label>
+      <input id="pfName" type="text" placeholder="Your name" style="width:100%;margin-bottom:10px;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;">
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;"><label>Age</label><input id="pfAge" type="number" min="1" max="120" placeholder="e.g. 28" style="width:100%;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;"></div>
+        <div style="flex:1;"><label>Gender</label><select id="pfGender" style="width:100%;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;"><option value="">Select…</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;"><label for="pfHeight">Height (cm)</label><input id="pfHeight" type="number" min="50" max="250" placeholder="e.g. 170" style="width:100%;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;"></div>
+        <div style="flex:1;"><label for="pfTarget">Target weight (kg)</label><input id="pfTarget" type="number" min="10" max="300" step="0.1" placeholder="e.g. 70" style="width:100%;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;"></div>
+      </div>
+      <label>City / Location</label>
+      <input id="pfLocation" type="text" placeholder="e.g. Mumbai" style="width:100%;margin-bottom:10px;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;">
+      <label>Goal</label>
+      <select id="pfGoal" style="width:100%;margin-bottom:16px;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;">
+        <option value="">Select…</option>
+        <option value="Lose weight">Lose weight</option>
+        <option value="Maintain weight">Maintain weight</option>
+        <option value="Gain weight">Gain weight</option>
+        <option value="Build muscle">Build muscle</option>
+        <option value="Eat healthier">Eat healthier</option>
+      </select>
+      <button class="btn-p" style="width:100%;margin-bottom:8px;" onclick="saveProfileEdit()">💾 Save Profile</button>
+      <button class="btn-s" style="width:100%;" onclick="cancelProfileEdit()">Cancel</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🩺 My health</div>
+    <div class="tiles tiles-3 lit" id="healthTiles"></div>
+    <div class="md-note">Tap a picture to add a reading or see older ones.</div>
+  </div>
+  <div class="card" id="dueCard">
+    <div class="card-title">⏰ Due to check</div>
+    <div id="dueList"></div>
+    <div class="md-note">Gaps are a general guide. Follow your doctor's advice.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">👨‍👩‍👧 Family profiles</div>
+    <div class="profile-list" id="profileList"></div>
+    <div class="add-profile-row">
+      <div><label style="margin:0 0 4px;">New Profile Name</label><input type="text" id="newProfileName" placeholder="e.g. Wife, Kid"></div>
+      <button class="btn-sm" onclick="addProfile()" style="margin-bottom:0;align-self:flex-end;">Add</button>
+    </div>
   </div>
 </div>
 </div>
@@ -768,7 +584,21 @@
       <div><label>Protein (g)</label><input type="number" id="goalP" placeholder="50" oninput="saveGoals()"></div>
       <div><label>Carbs (g)</label><input type="number" id="goalC" placeholder="250" oninput="saveGoals()"></div>
       <div><label>Fat (g)</label><input type="number" id="goalF" placeholder="70" oninput="saveGoals()"></div>
+      <div><label for="goalWater">Water (litres)</label><input type="number" id="goalWater" min="0.5" max="5" step="0.25" inputmode="decimal" placeholder="2" oninput="saveGoals()"></div>
     </div>
+    <div class="md-times" style="margin-top:12px;">
+      <label>Target bedtime<input type="time" id="mdTargetBed" onchange="saveSleepTarget()"></label>
+      <label>Target wake-up<input type="time" id="mdTargetWake" onchange="saveSleepTarget()"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🧼 Habit list</div>
+    <div class="md-note">Switched-on habits show on the Today tab. Start with a few and add one at a time.</div>
+    <div id="list-groom_routine"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🧴 Grooming products</div>
+    <div id="list-products"></div>
   </div>
   <div class="card">
     <div class="card-title">🍱 Meals and recipes</div>
@@ -827,20 +657,9 @@
     </div>
   </div>
   <div class="card">
-    <div class="card-title">Profiles</div>
-    <div class="profile-list" id="profileList"></div>
-    <div class="add-profile-row">
-      <div><label style="margin:0 0 4px;">New Profile Name</label><input type="text" id="newProfileName" placeholder="e.g. Wife, Kid"></div>
-      <button class="btn-sm" onclick="addProfile()" style="margin-bottom:0;align-self:flex-end;">Add</button>
-    </div>
-  </div>
-  <div class="card">
     <div class="card-title">Data Management</div>
     <button class="btn-p" style="margin-top:0;" onclick="backupAllProfiles()">💾 Backup all profiles</button>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-      <button class="btn-s" style="margin-top:0;" onclick="backupThisProfile()">👤 This profile only</button>
-      <button class="btn-s" style="margin-top:0;" onclick="exportCSV()">📥 CSV Export</button>
-    </div>
+    <button class="btn-s" style="margin-top:8px;" onclick="backupThisProfile()">👤 This profile only</button>
     <div style="margin-top:8px;display:flex;gap:8px;">
       <button class="btn-s" style="margin-top:0;flex:1;background:var(--border);color:var(--text);" onclick="document.getElementById('restoreInput').click()">📂 Restore Backup</button>
       <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="handleRestore(this)">
@@ -848,9 +667,10 @@
     <div style="font-size:11px;color:var(--muted);margin-top:8px;">Changing phones? Tap Backup all profiles, send the file to the new phone, then tap Restore Backup there. The file holds health data and is not locked, so keep it private.</div>
   </div>
   <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:var(--muted);">
-    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.1</span></div>
-    <div>Updated: 25 Dec 2026</div>
+    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.2</span></div>
+    <div>Updated: 31 Dec 2026</div>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
+      <span style="color:var(--accent2);">v5.2</span> · 31 Dec 2026 — Reports tab replaces History, with one weekly report. Profile tab replaces Body. Habits are ticked only on Today. One water goal, and Top 3 for tomorrow<br>
       <span style="color:var(--accent2);">v5.1</span> · 30 Dec 2026 — My Day records office in and out time, with lunch and breaks taken off. Gym has its own tab. The Lab page in Body opens again. Meals opens in a window from Today and Settings. My Day folds into one line once sleep and energy are filled in.<br>
       <span style="color:var(--accent2);">v5.0</span> · 25 Dec 2026 — Life tab with weekly review, work day, goals, grooming routine, products and follow-ups. Workout days with an exercise chart, and waist log<br>
       <span style="color:var(--accent2);">v4.7</span> · 25 Dec 2026 — My Day: sleep, movement, face care, family time. The day now changes at midnight<br>
@@ -887,9 +707,9 @@
 <nav class="bottom-nav">
   <button class="bnav-btn active" id="nav-today" onclick="switchMainTab('today')"><span class="bicon">🏠</span>Today</button>
   <button class="bnav-btn" id="nav-gym" onclick="switchMainTab('gym')"><span class="bicon">🏋️</span>Gym</button>
-  <button class="bnav-btn" id="nav-history" onclick="switchMainTab('history')"><span class="bicon">📊</span>History</button>
-  <button class="bnav-btn" id="nav-body" onclick="switchMainTab('body')"><span class="bicon">💪</span>Body</button>
   <button class="bnav-btn" id="nav-life" onclick="switchMainTab('life')"><span class="bicon">🌿</span>Life</button>
+  <button class="bnav-btn" id="nav-reports" onclick="switchMainTab('reports')"><span class="bicon">📊</span>Reports</button>
+  <button class="bnav-btn" id="nav-profile" onclick="switchMainTab('profile')"><span class="bicon">👤</span>Profile</button>
   <button class="bnav-btn" id="nav-settings" onclick="switchMainTab('settings')"><span class="bicon">⚙️</span>Settings</button>
 </nav>
 
@@ -1077,74 +897,218 @@
   </div>
 </div>
 
-<!-- Profile Drawer -->
-<input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfilePhoto(this)">
+<!-- Change profile -->
 <div class="drawer" id="profileDrawer">
   <div class="drawer-handle"></div>
   <div class="drawer-head">
-    <div class="drawer-title">My Profile</div>
-    <button class="drawer-close" onclick="closeDrawer()">×</button>
+    <div class="drawer-title">Change profile</div>
+    <button class="drawer-close" aria-label="Close" onclick="closeDrawer()">×</button>
   </div>
   <div class="drawer-body">
-    <!-- View mode -->
-    <div id="profileCardView">
-      <div style="text-align:center;margin-bottom:16px;">
-        <div id="profileAvatarLarge" onclick="triggerPhotoUpload()" style="width:84px;height:84px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#0f1115;overflow:hidden;position:relative;cursor:pointer;border:3px solid var(--border);"></div>
-        <div style="position:relative;display:inline-block;margin-top:-18px;margin-left:52px;background:var(--border);border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:12px;cursor:pointer;" onclick="triggerPhotoUpload()">📷</div>
-        <div style="margin-top:4px;font-size:17px;font-weight:800;" id="profileDisplayName">Me</div>
-        <div style="font-size:12px;color:var(--muted);" id="profileSubtitle"></div>
-      </div>
-      <!-- Stats row -->
-      <div style="display:flex;gap:6px;margin-bottom:14px;">
-        <div style="flex:1;text-align:center;background:var(--border);border-radius:10px;padding:8px 2px;">
-          <div style="font-size:17px;font-weight:800;color:var(--accent);" id="psBMI">—</div>
-          <div style="font-size:9px;color:var(--muted);">BMI</div>
-        </div>
-        <div style="flex:1;text-align:center;background:var(--border);border-radius:10px;padding:8px 2px;">
-          <div style="font-size:17px;font-weight:800;" id="psWeight">—</div>
-          <div style="font-size:9px;color:var(--muted);">kg</div>
-        </div>
-        <div style="flex:1;text-align:center;background:var(--border);border-radius:10px;padding:8px 2px;">
-          <div style="font-size:17px;font-weight:800;color:#5b9cf6;" id="psTargetBMI">—</div>
-          <div style="font-size:9px;color:var(--muted);">Target BMI</div>
-        </div>
-        <div style="flex:1;text-align:center;background:var(--border);border-radius:10px;padding:8px 2px;">
-          <div style="font-size:17px;font-weight:800;color:#e8a33d;" id="psGoalCal">—</div>
-          <div style="font-size:9px;color:var(--muted);">kcal/day</div>
-        </div>
-      </div>
-      <!-- Info rows -->
-      <div id="profileInfoRows" style="margin-bottom:12px;font-size:13px;"></div>
-      <button class="btn-p" style="width:100%;margin-bottom:14px;" onclick="openProfileEdit()">✏️ Edit Profile</button>
-      <!-- Profile switcher -->
-      <div style="border-top:1px solid var(--border);padding-top:10px;">
-        <div style="font-size:10px;color:var(--muted);letter-spacing:.5px;margin-bottom:8px;">PROFILES</div>
-        <div id="profileDrawerList"></div>
+    <div id="profileDrawerList"></div>
+    <button class="btn-p" onclick="closeDrawer();switchMainTab('profile')">👤 Open my profile</button>
+  </div>
+</div>
+
+<!-- My health: one window, one section at a time -->
+<div class="drawer" id="healthDrawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-head">
+    <div class="drawer-title" id="healthTitle"></div>
+    <button class="drawer-close" aria-label="Close" onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-body">
+  <!-- Weight/BMI -->
+  <div id="body-weight" class="health-win">
+    <div class="card">
+      <div class="card-title">Log Weight</div>
+      <div class="weight-entry-row">
+        <div><label style="margin:0 0 4px;">Weight (kg)</label><input type="number" id="weightInput" placeholder="e.g. 72.5" step="0.1"></div>
+        <button class="btn-sm" onclick="logWeight()">Save</button>
       </div>
     </div>
-    <!-- Edit mode -->
-    <div id="profileEditForm" style="display:none;">
-      <div style="font-size:14px;font-weight:700;margin-bottom:14px;">Edit Profile</div>
-      <label>Display Name</label>
-      <input id="pfName" type="text" placeholder="Your name" style="width:100%;margin-bottom:10px;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;">
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <div style="flex:1;"><label>Age</label><input id="pfAge" type="number" min="1" max="120" placeholder="e.g. 28" style="width:100%;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;"></div>
-        <div style="flex:1;"><label>Gender</label><select id="pfGender" style="width:100%;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;"><option value="">Select…</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+    <div class="card" id="bmiCard" style="display:none;">
+      <div class="card-title">BMI Analysis <span style="font-size:10px;color:var(--muted);">(Indian WHO Thresholds)</span></div>
+      <div class="bmi-ring">
+        <div class="bmi-circle" id="bmiCircle">
+          <div class="bmi-val" id="bmiValue">—</div>
+          <div class="bmi-label">BMI</div>
+        </div>
       </div>
-      <label>City / Location</label>
-      <input id="pfLocation" type="text" placeholder="e.g. Mumbai" style="width:100%;margin-bottom:10px;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;">
-      <label>Goal</label>
-      <select id="pfGoal" style="width:100%;margin-bottom:16px;background:var(--border);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 10px;font-size:14px;box-sizing:border-box;outline:none;">
-        <option value="">Select…</option>
-        <option value="Lose weight">Lose weight</option>
-        <option value="Maintain weight">Maintain weight</option>
-        <option value="Gain weight">Gain weight</option>
-        <option value="Build muscle">Build muscle</option>
-        <option value="Eat healthier">Eat healthier</option>
+      <div class="bmi-status" id="bmiStatus">—</div>
+      <div class="bmi-bar-wrap" style="margin-top:14px;"><div class="bmi-bar-marker" id="bmiMarker" style="left:0%;"></div></div>
+      <div class="bmi-range-row"><span>16</span><span>18.5</span><span>23</span><span>27.5</span><span>35</span></div>
+      <div class="divider"></div>
+      <div id="bmiTargetInfo"></div>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:6px;">Indian WHO Ranges</div>
+      <div class="stat-row"><span class="sr-label">Underweight</span><span class="sr-val" style="color:#5b9cf6;">Below 18.5</span></div>
+      <div class="stat-row"><span class="sr-label">Normal weight</span><span class="sr-val" style="color:var(--accent);">18.5 – 22.9</span></div>
+      <div class="stat-row"><span class="sr-label">Overweight</span><span class="sr-val" style="color:var(--accent2);">23.0 – 27.4</span></div>
+      <div class="stat-row"><span class="sr-label">Obese</span><span class="sr-val" style="color:var(--danger);">≥ 27.5</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Weight History</div>
+      <div style="overflow-x:auto;"><table class="wh-table" id="weightHistTable"></table></div>
+    </div>
+  </div>
+
+  <!-- Waist -->
+  <div id="body-waist" class="health-win">
+    <div class="card">
+      <div class="card-title">Waist</div>
+      <div class="weight-entry-row">
+        <div><label style="margin:0 0 4px;" for="waistInput">Waist at the navel (cm)</label><input type="number" id="waistInput" step="0.5" inputmode="decimal"></div>
+        <button class="btn-sm" onclick="saveWaist()">Save</button>
+      </div>
+      <div id="waistHist"></div>
+    </div>
+  </div>
+
+  <!-- Sugar / Blood Glucose -->
+  <div id="body-sugar" class="health-win">
+    <div class="card">
+      <div class="card-title">Log Blood Glucose</div>
+      <div class="two-col">
+        <div>
+          <label style="margin-top:0;">Date</label>
+          <input type="text" id="sugarDate" placeholder="YYYY-MM-DD">
+        </div>
+        <div>
+          <label style="margin-top:0;">Time</label>
+          <input type="time" id="sugarTime">
+        </div>
+      </div>
+      <label>Type</label>
+      <select id="sugarType">
+        <option value="fasting">Fasting (morning)</option>
+        <option value="pp">Post-meal 2h (PP)</option>
+        <option value="random">Random</option>
       </select>
-      <button class="btn-p" style="width:100%;margin-bottom:8px;" onclick="saveProfileEdit()">💾 Save Profile</button>
-      <button class="btn-s" style="width:100%;" onclick="cancelProfileEdit()">Cancel</button>
+      <div class="two-col">
+        <div>
+          <label>Value</label>
+          <input type="number" id="sugarValue" placeholder="e.g. 95" step="0.1">
+        </div>
+        <div>
+          <label>Unit</label>
+          <select id="sugarUnit">
+            <option value="mgdl">mg/dL</option>
+            <option value="mmol">mmol/L</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-p" onclick="logSugar()">Save Reading</button>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:6px;">Normal Ranges (mg/dL)</div>
+      <div class="stat-row"><span class="sr-label">Fasting Normal</span><span class="sr-val" style="color:var(--accent);">70–100</span></div>
+      <div class="stat-row"><span class="sr-label">Fasting Pre-diabetic</span><span class="sr-val" style="color:var(--accent2);">100–125</span></div>
+      <div class="stat-row"><span class="sr-label">Fasting Diabetic</span><span class="sr-val" style="color:var(--danger);">≥ 126</span></div>
+      <div class="stat-row"><span class="sr-label">Post-meal (PP) Normal</span><span class="sr-val" style="color:var(--accent);">< 140</span></div>
+      <div class="stat-row"><span class="sr-label">PP Pre-diabetic</span><span class="sr-val" style="color:var(--accent2);">140–199</span></div>
     </div>
+    <div class="card" style="overflow-x:auto;">
+      <div class="card-title">Blood Glucose Log</div>
+      <table class="log-table" id="sugarTable">
+        <thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Value</th><th></th></tr></thead>
+        <tbody id="sugarTableBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Today's Sugar from Food</div>
+      <div id="foodSugarToday" style="font-size:28px;font-weight:700;color:#e06cb8;text-align:center;padding:10px 0;">0g</div>
+      <div style="font-size:12px;color:var(--muted);text-align:center;">Daily limit: ~25g (WHO recommendation)</div>
+    </div>
+  </div>
+
+  <!-- Blood Pressure -->
+  <div id="body-bp" class="health-win">
+    <div class="card">
+      <div class="card-title">Log Blood Pressure</div>
+      <div class="two-col">
+        <div><label style="margin-top:0;">Date</label><input type="text" id="bpDate" placeholder="YYYY-MM-DD"></div>
+        <div><label style="margin-top:0;">Time</label><input type="time" id="bpTime"></div>
+      </div>
+      <div class="two-col" style="margin-top:4px;">
+        <div><label>Systolic (mmHg)</label><input type="number" id="bpSys" placeholder="e.g. 120"></div>
+        <div><label>Diastolic (mmHg)</label><input type="number" id="bpDia" placeholder="e.g. 80"></div>
+      </div>
+      <button class="btn-p" onclick="logBP()">Save Reading</button>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:6px;">BP Reference Ranges</div>
+      <div class="stat-row"><span class="sr-label">Normal</span><span class="sr-val" style="color:var(--accent);">&lt;120/&lt;80</span></div>
+      <div class="stat-row"><span class="sr-label">Elevated</span><span class="sr-val" style="color:var(--accent2);">120–129/&lt;80</span></div>
+      <div class="stat-row"><span class="sr-label">High Stage 1</span><span class="sr-val" style="color:#e8803d;">130–139/80–89</span></div>
+      <div class="stat-row"><span class="sr-label">High Stage 2</span><span class="sr-val" style="color:var(--danger);">≥140/≥90</span></div>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <div class="card-title">BP Log</div>
+      <table class="log-table" id="bpTable">
+        <thead><tr><th>Date</th><th>Time</th><th>Sys</th><th>Dia</th><th>Status</th><th></th></tr></thead>
+        <tbody id="bpTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Body Fat -->
+  <div id="body-fat" class="health-win">
+    <div class="card">
+      <div class="card-title">Log Body Fat %</div>
+      <div class="two-col">
+        <div><label style="margin-top:0;">Date</label><input type="text" id="fatDate" placeholder="YYYY-MM-DD"></div>
+        <div><label style="margin-top:0;">Body Fat %</label><input type="number" id="fatPct" placeholder="e.g. 22.5" step="0.1"></div>
+      </div>
+      <button class="btn-p" onclick="logFat()">Save</button>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:6px;">Healthy Ranges</div>
+      <div class="stat-row"><span class="sr-label">Men (Essential)</span><span class="sr-val">2–5%</span></div>
+      <div class="stat-row"><span class="sr-label">Men (Fit)</span><span class="sr-val" style="color:var(--accent);">6–17%</span></div>
+      <div class="stat-row"><span class="sr-label">Men (Acceptable)</span><span class="sr-val">18–24%</span></div>
+      <div class="stat-row"><span class="sr-label">Women (Fit)</span><span class="sr-val" style="color:var(--accent);">14–24%</span></div>
+      <div class="stat-row"><span class="sr-label">Women (Acceptable)</span><span class="sr-val">25–31%</span></div>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <div class="card-title">Body Fat History</div>
+      <table class="log-table" id="fatTable">
+        <thead><tr><th>Date</th><th>Body Fat %</th><th></th></tr></thead>
+        <tbody id="fatTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Medical Records -->
+  <div id="body-medrecords" class="health-win">
+    <div class="card">
+      <div class="card-title">Add Lab Result</div>
+      <div class="two-col">
+        <div><label style="margin-top:0;">Date</label><input type="text" id="medDate" placeholder="YYYY-MM-DD"></div>
+        <div><label style="margin-top:0;">Test</label>
+          <select id="medTest">
+            <option value="hb">Hemoglobin (g/dL)</option>
+            <option value="fbg">Fasting Blood Sugar (mg/dL)</option>
+            <option value="ppbg">PP Blood Sugar (mg/dL)</option>
+            <option value="hba1c">HbA1c (%)</option>
+            <option value="tchol">Total Cholesterol (mg/dL)</option>
+            <option value="ldl">LDL Cholesterol (mg/dL)</option>
+            <option value="hdl">HDL Cholesterol (mg/dL)</option>
+            <option value="trig">Triglycerides (mg/dL)</option>
+            <option value="creat">Creatinine (mg/dL)</option>
+            <option value="tsh">TSH (mIU/L)</option>
+            <option value="uric">Uric Acid (mg/dL)</option>
+            <option value="wbc">WBC Count (×10³/µL)</option>
+          </select>
+        </div>
+      </div>
+      <label>Value</label>
+      <input type="number" id="medValue" placeholder="Enter result" step="0.01">
+      <div id="medRangeHint" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+      <button class="btn-p" onclick="logMedRecord()">Save Result</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Lab History &amp; Trends</div>
+      <div id="medRecordsList"></div>
+    </div>
+  </div>
   </div>
 </div>
 
@@ -1153,7 +1117,7 @@
 <script src="./js/core.js"></script>
 <script src="./js/today.js"></script>
 <script src="./js/food-log.js"></script>
-<script src="./js/history.js"></script>
+<script src="./js/reports.js"></script>
 <script src="./js/body.js"></script>
 <script src="./js/settings.js"></script>
 <script src="./js/insights.js"></script>
@@ -1173,6 +1137,7 @@
 <script src="./js/gym.js"></script>
 <script src="./js/life.js"></script>
 <script src="./js/grooming.js"></script>
+<script src="./js/profile.js"></script>
 <script src="./js/init.js"></script>
 </body>
 </html>

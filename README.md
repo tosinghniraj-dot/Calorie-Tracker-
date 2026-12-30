@@ -12,9 +12,9 @@ js/               App logic, one file per area (loaded in this order from index.
   core.js           State, storage helpers, tab navigation, toast, day navigation
   today.js          Today tab: calorie ring, meals, water, fasting
   food-log.js       Add-food drawer, recent items, combos
-  history.js        History tab: calorie and macro charts, daily table
-  body.js           Body tab: weight/BMI, sugar, blood pressure, body fat; exercise log on the Gym tab
-  settings.js       Goals, notifications, profiles, profile info, export
+  reports.js        Reports tab: food, gym, sleep and office, health, and the weekly report
+  body.js           Weight/BMI, sugar, blood pressure, body fat (health window in Profile); exercise log on the Gym tab
+  settings.js       Goals, notifications, export
   insights.js       Smart suggestions, calorie balance, health report
   records.js        Lab/medical records, reset
   theme.js          Colour themes, photo backgrounds, glass transparency, text size
@@ -27,11 +27,12 @@ js/               App logic, one file per area (loaded in this order from index.
   barcode.js        Barcode scanner and Open Food Facts lookup
   goal-alerts.js    Protein and calorie nudges on the Today tab
   weekly-pdf.js     Weekly report PDF for a doctor or dietitian
-  my-day.js         My Day card: sleep, movement, office time, face care, family time
+  my-day.js         My Day card: sleep, movement, office time, habits
   gym-data.js       Standard exercise chart for each workout day
   gym.js            Workouts, exercise picks, weight progress (Gym tab) and waist log
-  life.js           Life tab: weekly review, goals, follow-ups, and the list editor they share
-  grooming.js       Grooming routine and products (Life tab)
+  life.js           Life tab: top 3 for tomorrow, goals, follow-ups, and the list editor they share
+  grooming.js       Habits (ticked on Today, chosen in Settings) and grooming products
+  profile.js        Profile tab: details, health readings, due checks, family profiles
   init.js           App start-up (always loaded last)
 js/vendor/        Third-party code: ZXing barcode reader (Apache 2.0), used where the browser has no built-in one
 sw.js             Service worker: cache name and the list of files cached for offline use
@@ -47,7 +48,7 @@ Scripts are plain (non-module) files that share one global scope, so the order i
 - Storage keys are namespaced per profile through `pk()` in `js/core.js`.
 
 - Get dates from `today()` or `isoDate(d)`, never `toISOString()` on the current time, which is the UTC day.
-- Run `node tests/my-day.test.js` after changing dates or sleep.
+- Run `node tests/my-day.test.js` after changing dates, sleep, movement or the weekly grade.
 
 ## Deployment
 

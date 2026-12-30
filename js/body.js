@@ -6,19 +6,17 @@ function logWeight(){
   log.push({date:today(),kg:val});
   saveWeightLog(log);
   document.getElementById('weightInput').value='';
-  renderWeightChart();renderBMI();renderWeightGoal();toast('Weight saved');
+  renderWeightHist();toast('Weight saved');
 }
 
-function saveHeight(){const v=parseFloat(document.getElementById('heightInput').value);if(v)localStorage.setItem(pk('height'),v);}
-function saveTargetBMI(){const v=parseFloat(document.getElementById('targetBMI').value);if(v)localStorage.setItem(pk('target_bmi'),v);}
-
 function renderBMI(){
+  const card=document.getElementById('bmiCard');card.style.display='none';
   const log=getWeightLog();if(!log.length)return;
   const kg=log[log.length-1].kg;
   const h=parseFloat(localStorage.getItem(pk('height'))||'0')/100;
   if(!h)return;
   const bmi=Math.round(kg/h/h*10)/10;
-  const card=document.getElementById('bmiCard');card.style.display='block';
+  card.style.display='block';
   document.getElementById('bmiValue').textContent=bmi;
   let status,color;
   if(bmi<18.5){status='Underweight';color='#5b9cf6';}
@@ -36,32 +34,24 @@ function renderBMI(){
   if(targetBMI&&h){
     const targetKg=Math.round(targetBMI*h*h*10)/10;
     const diff=Math.round((targetKg-kg)*10)/10;
-    tInfo.innerHTML=`<div class="stat-row"><span class="sr-label">Target BMI</span><span class="sr-val">${targetBMI}</span></div><div class="stat-row"><span class="sr-label">Target Weight</span><span class="sr-val">${targetKg} kg</span></div><div class="stat-row"><span class="sr-label">To ${diff>0?'gain':'lose'}</span><span class="sr-val" style="color:${diff>0?'var(--accent)':'var(--accent2)'};">${Math.abs(diff)} kg</span></div>`;
+    tInfo.innerHTML=`<div class="stat-row"><span class="sr-label">Target BMI</span><span class="sr-val">${Math.round(targetBMI*10)/10}</span></div><div class="stat-row"><span class="sr-label">Target Weight</span><span class="sr-val">${targetKg} kg</span></div><div class="stat-row"><span class="sr-label">To ${diff>0?'gain':'lose'}</span><span class="sr-val" style="color:${diff>0?'var(--accent)':'var(--accent2)'};">${Math.abs(diff)} kg</span></div>`;
   }else{tInfo.innerHTML='';}
 }
 
-function renderWeightChart(){
-  const log=getWeightLog().slice(-30);
-  if(!log.length)return;
-  const ctx=document.getElementById('weightChart');
-  if(!ctx)return;
+function renderWeightChart(){ // Reports tab
+  if(!window.Chart)return;
+  const log=getWeightLog().slice(-30),ctx=document.getElementById('weightChart');
   if(weightChart)weightChart.destroy();
   weightChart=new Chart(ctx,{type:'line',data:{labels:log.map(e=>e.date.slice(5)),datasets:[{data:log.map(e=>e.kg),borderColor:'#5fb878',backgroundColor:'rgba(95,184,120,.1)',tension:.3,fill:true,pointRadius:3}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b8f99',font:{size:10}},grid:{color:'#2a2e38'}},y:{ticks:{color:'#8b8f99',font:{size:10}},grid:{color:'#2a2e38'}}},responsive:true,maintainAspectRatio:false}});
-  const tbl=document.getElementById('weightHistTable');
-  tbl.innerHTML='<tr><td style="color:var(--muted);font-size:11px;">Date</td><td style="color:var(--muted);font-size:11px;">Weight</td><td style="color:var(--muted);font-size:11px;text-align:right;">Change</td></tr>'+
+}
+function renderWeightHist(){
+  const log=getWeightLog().slice(-30),tbl=document.getElementById('weightHistTable');
+  tbl.innerHTML=!log.length?'<tr><td class="empty">No readings yet</td></tr>':'<tr><td style="color:var(--muted);font-size:11px;">Date</td><td style="color:var(--muted);font-size:11px;">Weight</td><td style="color:var(--muted);font-size:11px;text-align:right;">Change</td></tr>'+
     log.slice().reverse().map((e,i,arr)=>{
       const prev=arr[i+1];const diff=prev?Math.round((e.kg-prev.kg)*10)/10:0;
       return`<tr><td>${e.date.slice(5)}</td><td>${e.kg} kg</td><td style="text-align:right;color:${diff>0?'var(--danger)':diff<0?'var(--accent)':'var(--muted)'}">${diff>0?'+':''}${diff||'—'}</td></tr>`;
     }).join('');
-  renderBMI();renderWeightGoal();
-}
-
-function renderBodyLogs(){
-  const h=localStorage.getItem(pk('height'))||'';
-  const tb=localStorage.getItem(pk('target_bmi'))||'';
-  if(document.getElementById('heightInput'))document.getElementById('heightInput').value=h;
-  if(document.getElementById('targetBMI'))document.getElementById('targetBMI').value=tb;
-  renderBMI();renderWeightGoal();renderWaist();
+  renderBMI();
 }
 
 // ── Exercise ──────────────────────────────────────────────────────────────────
@@ -86,7 +76,7 @@ function logExercise(){
   saveExerciseLog(log);
   document.getElementById('exerciseDuration').value='';
   document.getElementById('exerciseBurnPreview').textContent='';
-  renderExerciseList();toast(type+' logged — '+burn+' kcal burned');
+  syncMovement();renderExerciseList();toast(type+' logged — '+burn+' kcal burned');
 }
 
 function renderExerciseList(){
@@ -95,7 +85,7 @@ function renderExerciseList(){
   if(!log.length){el.innerHTML='<div class="empty">No exercise logged yet</div>';return;}
   el.innerHTML=log.map((e,i)=>`<div class="stat-row"><div><div style="font-size:13px;font-weight:600;">${e.type} · ${e.duration} min</div><div style="font-size:11px;color:var(--muted);">${e.date}</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent);font-weight:700;">-${e.burn} kcal</span><button onclick="delExercise(${getExerciseLog().length-1-i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;">✕</button></div></div>`).join('');
 }
-function delExercise(i){const l=getExerciseLog();l.splice(i,1);saveExerciseLog(l);renderExerciseList();}
+function delExercise(i){const l=getExerciseLog();l.splice(i,1);saveExerciseLog(l);syncMovement();renderExerciseList();}
 
 // ── Sugar ─────────────────────────────────────────────────────────────────────
 function logSugar(){

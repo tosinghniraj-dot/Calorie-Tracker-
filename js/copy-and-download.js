@@ -25,7 +25,7 @@ function copyMealFromPrev(meal){
   const data=getDayData(currentDate);
   found.items.forEach(item=>data[meal].push(Object.assign({},item)));
   saveDayData(currentDate,data);
-  renderMeals();renderTotals();renderWeeklyChart();
+  renderMeals();renderTotals();
   const ago=new Date(found.ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
   showCopyToast('📋 Copied '+found.items.length+' item'+(found.items.length>1?'s':'')+' from '+ago);
   renderCopyYesterdayBanner();
@@ -59,55 +59,6 @@ function showCopyToast(msg){
   el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';
   if(_copyToastTimer)clearTimeout(_copyToastTimer);
   _copyToastTimer=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(16px)';},2600);
-}
-
-// ── Weekly Progress Chart ─────────────────────────────────────────────────────
-function renderWeeklyChart(){
-  const el=document.getElementById('weeklyChartBody');if(!el)return;
-  const goalCal=getGoals().cal||2000;
-  const t=today();
-  const days=[];
-  for(let i=6;i>=0;i--){
-    const d=new Date();d.setDate(d.getDate()-i);
-    const ds=isoDate(d);
-    const data=getDayData(ds);
-    let cal=0;
-    ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(it=>{cal+=it.cal;}));
-    const dayName=d.toLocaleDateString('en-IN',{weekday:'short'}).slice(0,3);
-    days.push({ds,cal,hasLog:cal>0,dayName,isToday:ds===t});
-  }
-  const W=280,H=110,padL=4,padR=4,padT=16,padB=28;
-  const chartW=W-padL-padR,chartH=H-padT-padB;
-  const maxCal=Math.max(goalCal*1.15,...days.map(d=>d.cal),1);
-  const barW=chartW/7;
-  const goalY=padT+chartH*(1-goalCal/maxCal);
-  let bars='',labels='',calLabels='';
-  days.forEach((d,i)=>{
-    const x=padL+i*barW;
-    const barH=d.hasLog?Math.max(4,chartH*d.cal/maxCal):0;
-    const barX=x+barW*0.14;
-    const bw=barW*0.72;
-    const barY=padT+chartH-barH;
-    let fill='#3a3f4a';
-    if(d.hasLog){if(d.cal<=goalCal)fill='#5cffa1';else if(d.cal<=goalCal*1.15)fill='#e8a33d';else fill='#ff7c5c';}
-    const stroke=d.isToday?` stroke="#5b9cf6" stroke-width="1.5"`:'';
-    bars+=`<rect x="${barX.toFixed(1)}" y="${barY.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(barH,2).toFixed(1)}" rx="3" fill="${fill}"${stroke}/>`;
-    const lc=d.isToday?'#5b9cf6':'currentColor';
-    const lw=d.isToday?'bold':'normal';
-    labels+=`<text x="${(x+barW/2).toFixed(1)}" y="${padT+chartH+15}" text-anchor="middle" font-size="9" font-weight="${lw}" fill="${lc}" opacity="${d.isToday?1:0.6}">${d.dayName}</text>`;
-    if(d.hasLog&&barH>13){
-      const cv=d.cal>=1000?(d.cal/1000).toFixed(1)+'k':String(d.cal);
-      calLabels+=`<text x="${(x+barW/2).toFixed(1)}" y="${(barY-3).toFixed(1)}" text-anchor="middle" font-size="8" fill="${fill}">${cv}</text>`;
-    }
-  });
-  const goalLine=`<line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W-padR}" y2="${goalY.toFixed(1)}" stroke="#5b9cf6" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>`;
-  const goalLbl=`<text x="${W-padR-2}" y="${(goalY-3).toFixed(1)}" text-anchor="end" font-size="8" fill="#5b9cf6" opacity="0.7">Goal</text>`;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible;">${goalLine}${goalLbl}${bars}${labels}${calLabels}</svg>
-  <div style="display:flex;gap:10px;margin-top:6px;font-size:10px;color:var(--muted);justify-content:center;flex-wrap:wrap;">
-    <span style="display:flex;align-items:center;gap:3px;"><span style="width:9px;height:9px;border-radius:2px;background:#5cffa1;display:inline-block;"></span>On track</span>
-    <span style="display:flex;align-items:center;gap:3px;"><span style="width:9px;height:9px;border-radius:2px;background:#e8a33d;display:inline-block;"></span>Slightly over</span>
-    <span style="display:flex;align-items:center;gap:3px;"><span style="width:9px;height:9px;border-radius:2px;background:#ff7c5c;display:inline-block;"></span>Over goal</span>
-  </div>`;
 }
 
 // ── Download Report ───────────────────────────────────────────────────────────

@@ -48,12 +48,23 @@ function gymCalories(e,kind){
   const kg=(getWeightLog().slice(-1)[0]||{kg:70}).kg;
   return Math.round((kind==='c'?6:3.5)*3.5*kg/200*setMinutes(e));
 }
-// Today's workout is one line in the exercise history, so calories burned reach the History tab
+// Today's workout is one line in the exercise history, so calories burned reach the Reports tab
 function syncGymToExerciseLog(){
   const t=today(),done=getList('gym_log').filter(e=>e.date===t);
   const log=getExerciseLog().filter(e=>!(e.gym&&e.date===t));
   if(done.length)log.push({date:t,type:'Gym',duration:Math.round(done.reduce((s,e)=>s+setMinutes(e),0)),burn:done.reduce((s,e)=>s+e.kcal,0),gym:true});
-  saveExerciseLog(log);renderExerciseList();
+  saveExerciseLog(log);syncMovement();renderExerciseList();
+}
+// Movement in My Day follows today's log: a workout ticks Gym; only a walk or yoga ticks Light, unless something is already picked
+function movementFor(types,move){
+  if(types.some(t=>!['Walking','Yoga','Other'].includes(t)))return'gym';
+  const kept=move==='gym'?undefined:move;
+  return kept||(types.length?'light':undefined);
+}
+function syncMovement(){
+  const t=today(),d=getMyDay(t);
+  d.move=movementFor(getExerciseLog().filter(e=>e.date===t).map(e=>e.type),d.move);
+  localStorage.setItem(pk('myday:'+t),JSON.stringify(d));renderMyDay();
 }
 
 function pickGymDay(day){gymDay=day;renderGym();}
@@ -69,8 +80,6 @@ function saveGymSet(id){
   const before=getList('gym_log').filter(x=>x.id===id&&x.date<today()&&x.kg);
   saveList('gym_log',[...getList('gym_log'),e]);
   delete gymDraft[pk(id)];
-  const d=getMyDay(today());
-  if(!d.move){d.move='gym';localStorage.setItem(pk('myday:'+today()),JSON.stringify(d));renderMyDay();}
   syncGymToExerciseLog();renderGym();
   toast(kg&&before.length&&kg>Math.max(...before.map(x=>x.kg))?'🏆 New best: '+kg+' kg':ex.name+' done');
 }

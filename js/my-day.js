@@ -1,4 +1,4 @@
-// ── My Day (Today tab), and the Work day card on the Life tab ─────────────────
+// ── My Day (Today tab) ────────────────────────────────────────────────────────
 function getMyDay(d){return JSON.parse(localStorage.getItem(pk('myday:'+d))||'{}');}
 function getSleepTarget(){return JSON.parse(localStorage.getItem(pk('sleep_target'))||'{"bed":"23:00","wake":"06:00"}');}
 
@@ -53,15 +53,16 @@ function foldMyDay(fold){
 }
 function myDayLine(e){
   const o=officeTime(e),office=o?'🏢 '+fmtSleep(o.net):e.officeIn&&'🏢 In '+fmtTime(e.officeIn);
-  const slept=sleepMinutes(e),habits=e.tough?['faceNight','family']:['faceAm','faceNight','family'];
+  const slept=sleepMinutes(e),habits=todaysHabits(e).filter(h=>h.now);
   return[e.tough&&'🌧️ Tough day',slept!==null&&'😴 '+fmtSleep(slept),!e.tough&&e.energy&&ENERGY_ICON[e.energy]+' '+{low:'Low',ok:'OK',good:'Good'}[e.energy],
-    !e.tough&&e.move&&MOVE_ICON[e.move]+' '+{gym:'Gym',light:'Light',rest:'Rest'}[e.move],office,'✅ '+habits.filter(k=>e[k]).length+'/'+habits.length].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+    !e.tough&&e.move&&MOVE_ICON[e.move]+' '+{gym:'Gym',light:'Light',rest:'Rest'}[e.move],office,'✅ '+habits.filter(h=>e[h.k]).length+'/'+habits.length].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
 }
 
 function renderMyDay(){
   const e=getMyDay(currentDate),t=getSleepTarget();
   Object.entries({mdBed:e.bed,mdWake:e.wake,mdAwake:e.awake,mdTargetBed:t.bed,mdTargetWake:t.wake,wdIn:e.officeIn,wdOut:e.officeOut,wdFocus:e.focus}).forEach(([id,v])=>{document.getElementById(id).value=v??'';});
   const picked={...e,lunch:e.lunch??60,brk:e.brk??0};
+  renderGroom();
   document.querySelectorAll('[data-md]').forEach(b=>{
     const[key,val]=b.dataset.md.split(':');
     const on=val?String(picked[key])===val:!!e[key];
@@ -85,7 +86,6 @@ function renderMyDay(){
     slept===null?`Target: ${fmtTime(t.bed)} to ${fmtTime(t.wake)}`
     :slept>=420?`Slept ${fmtSleep(slept)}. Well rested.`
     :`Slept ${fmtSleep(slept)}${slept>=target?', on target but under 7 hours':''}. Rest or a light session is a good choice today.`;
-  renderMyDayWeek();
 }
 function fmtTime(t){return new Date('2000-01-01T'+t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
 
@@ -103,9 +103,4 @@ function weekGrid(dates){
     ${row('🏢','Net office hours',days.map(e=>{const o=officeTime(e);return o?`<small>${(o.net/60).toFixed(1)}</small>`:'<i class="wg-dot"></i>';}),days.map(e=>{const o=officeTime(e);return o?fmtSleep(o.net):'not logged';}).join(', '))}
     ${dots('🧼','Morning routine','faceAm')}${dots('🌙','Night face care','faceNight')}${dots('👨‍👩‍👧','Family time','family')}
   </div>`;
-}
-function renderMyDayWeek(){
-  const dates=[];
-  for(let i=6;i>=0;i--){const d=new Date(currentDate+'T12:00:00');d.setDate(d.getDate()-i);dates.push(isoDate(d));}
-  document.getElementById('mdWeek').innerHTML=weekGrid(dates)+'<div class="md-note">The line is 7 hours of sleep. An empty circle means not logged, not missed.</div>';
 }

@@ -1,19 +1,16 @@
 // ── Feature 3: Weight Goal Tracker ───────────────────────────────────────────
+function weightGoal(){ // null until weight, height and target are all known
+  const log=getWeightLog(),height=parseFloat(localStorage.getItem(pk('height'))||'0'),targetBMI=parseFloat(localStorage.getItem(pk('target_bmi'))||'0');
+  if(!log.length||!height||!targetBMI)return null;
+  const currentKg=log[log.length-1].kg,targetKg=+(targetBMI*(height/100)**2).toFixed(1),diff=+(targetKg-currentKg).toFixed(1),absDiff=Math.abs(diff);
+  const pct=absDiff<0.1?100:Math.min(100,Math.max(0,Math.round((1-absDiff/Math.max(absDiff,Math.abs(log[0].kg-targetKg)))*100)));
+  return{currentKg,targetKg,diff,absDiff,pct,startKg:log[0].kg};
+}
 function renderWeightGoal(){
-  const card=document.getElementById('weightGoalCard');
-  const body=document.getElementById('weightGoalBody');
-  if(!card||!body)return;
-  const log=getWeightLog();
-  if(!log.length){card.style.display='none';return;}
-  const height=parseFloat(localStorage.getItem(pk('height'))||'0');
-  const targetBMI=parseFloat(localStorage.getItem(pk('target_bmi'))||'0');
-  const currentKg=log[log.length-1].kg;
-  if(!height||!targetBMI){card.style.display='none';return;}
-  card.style.display='block';
-  const targetKg=+(targetBMI*(height/100)**2).toFixed(1);
-  const diff=+(targetKg-currentKg).toFixed(1);
-  const direction=diff<0?'lose':'gain';
-  const absDiff=Math.abs(diff);
+  const card=document.getElementById('weightGoalCard'),body=document.getElementById('weightGoalBody'),g=weightGoal();
+  card.style.display=g?'block':'none';
+  if(!g)return;
+  const{currentKg,targetKg,diff,absDiff,pct}=g,direction=diff<0?'lose':'gain';
   // Avg daily calorie balance over last 14 logged days
   const goals=JSON.parse(localStorage.getItem(pk('goals'))||'{}');
   const goalCal=goals.cal||2000;
@@ -44,7 +41,6 @@ function renderWeightGoal(){
   }else{
     etaText='Adjust diet to create a '+(direction==='lose'?'deficit':'surplus');
   }
-  const pct=Math.min(100,Math.max(0,Math.round((1-absDiff/Math.max(absDiff,Math.abs(log[0].kg-targetKg)))*100)));
   const col=diff<0?'var(--accent2)':'var(--accent)';
   body.innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:12px;">
@@ -66,6 +62,7 @@ function renderWeightGoal(){
 // ── Feature 9: Progress Charts ────────────────────────────────────────────────
 let macroTrendChart=null,macroDonutChart=null;
 function renderMacroCharts(days){
+  if(!window.Chart)return; // chart library not downloaded yet
   const labels=[],pData=[],cData=[],fData=[];
   const n=typeof days==='number'?days:7;
   for(let i=n-1;i>=0;i--){
@@ -101,54 +98,34 @@ function renderMacroCharts(days){
 }
 
 // ── Feature 16: Weekly Report Card ────────────────────────────────────────────
-function getWeeklyReportStats(){
-  const goals=JSON.parse(localStorage.getItem(pk('goals'))||'{}');
-  const goalCal=goals.cal||2000;
-  let loggedDays=0,onGoalDays=0,goodWaterDays=0,totalAdh=0;
-  const dayScores=[];
-  for(let i=6;i>=0;i--){
-    const d=new Date();d.setDate(d.getDate()-i);
-    const ds=isoDate(d);
-    const data=getDayData(ds);
-    let cal=0;
-    const hasLog=['breakfast','lunch','dinner','extra','fullday'].some(m=>(data[m]||[]).length>0);
-    ['breakfast','lunch','dinner','extra','fullday'].forEach(m=>(data[m]||[]).forEach(it=>cal+=it.cal));
-    const water=getWater(ds);
-    if(hasLog)loggedDays++;
-    const adh=cal>0?Math.max(0,100-Math.abs(cal-goalCal)/goalCal*100):0;
-    if(cal>0&&cal<=goalCal*1.1)onGoalDays++;
-    if(water>=4)goodWaterDays++;
-    totalAdh+=adh;
-    dayScores.push({ds,cal,hasLog});
-  }
-  const avgAdh=totalAdh/7;
-  const conPct=loggedDays/7*100;
-  const watPct=goodWaterDays/7*100;
-  const score=Math.round(avgAdh*0.5+conPct*0.3+watPct*0.2);
-  let grade,gc,gm;
-  if(score>=90){grade='A+';gc='#5cffa1';gm='Outstanding week!';}
-  else if(score>=80){grade='A';gc='#5cffa1';gm='Great discipline!';}
-  else if(score>=70){grade='B';gc='#5b9cf6';gm='Good effort!';}
-  else if(score>=55){grade='C';gc='#e8a33d';gm='Room to improve.';}
-  else{grade='D';gc='#ff7c5c';gm='Keep going!';}
-  return{goalCal,loggedDays,goodWaterDays,dayScores,avgAdh,conPct,watPct,score,grade,gc,gm};
+// Only finished days are graded, so a new week is not marked down for days still to come
+function getWeeklyReportStats(dates){
+  const goalCal=getGoals().cal||2000;
+  const dayScores=dates.map(ds=>{const items=Object.values(getDayData(ds)).flat();return{ds,cal:items.reduce((s,i)=>s+i.cal,0),hasLog:items.length>0};});
+  const done=dayScores.filter(d=>d.ds<today()),logged=done.filter(d=>d.hasLog);
+  const loggedDays=logged.length,goodWaterDays=done.filter(d=>getWater(d.ds)>=waterGoal()).length;
+  const avgAdh=avgOf(logged.map(d=>Math.max(0,100-Math.abs(d.cal-goalCal)/goalCal*100)))||0;
+  const conPct=done.length?loggedDays/done.length*100:0,watPct=done.length?goodWaterDays/done.length*100:0;
+  const score=loggedDays?Math.round(avgAdh*0.5+conPct*0.3+watPct*0.2):null;
+  const[,grade,gc,gm]=score===null?[0,'–','var(--muted)','The grade comes after the first full day with food logged']
+    :[[90,'A+','#5cffa1','Outstanding week!'],[80,'A','#5cffa1','Great discipline!'],[70,'B','#5b9cf6','Good effort!'],[55,'C','#e8a33d','Room to improve.'],[0,'D','#ff7c5c','Keep going!']].find(g=>score>=g[0]);
+  return{goalCal,doneDays:done.length,loggedDays,goodWaterDays,dayScores,avgAdh,conPct,watPct,score,grade,gc,gm};
 }
-function renderWeeklyReportCard(){
-  const el=document.getElementById('weeklyReportCardBody');if(!el)return;
-  const{goalCal,loggedDays,goodWaterDays,dayScores,avgAdh,conPct,watPct,score,grade,gc,gm}=getWeeklyReportStats();
+function weeklyGradeHtml(dates){
+  const{goalCal,doneDays,loggedDays,goodWaterDays,dayScores,avgAdh,conPct,watPct,score,grade,gc,gm}=getWeeklyReportStats(dates);
   const bar=(v,c)=>`<div style="height:6px;border-radius:3px;background:var(--border);margin:3px 0 10px;"><div style="height:6px;border-radius:3px;background:${c};width:${Math.min(100,v)}%;transition:width .4s;"></div></div>`;
-  el.innerHTML=`
+  return`
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">
       <div style="font-size:60px;font-weight:900;color:${gc};line-height:1;">${grade}</div>
       <div>
         <div style="font-size:14px;font-weight:700;">${gm}</div>
-        <div style="font-size:11px;color:var(--muted);">Score: ${score}/100 · Last 7 days</div>
+        <div style="font-size:11px;color:var(--muted);">${score===null?'':`Score: ${score}/100 · ${doneDays} finished day${doneDays===1?'':'s'}`}</div>
       </div>
     </div>
     <div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>🍽 Calorie accuracy</span><span style="font-weight:700;color:#5cffa1;">${Math.round(avgAdh)}%</span></div>${bar(avgAdh,'#5cffa1')}
-      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>📅 Logging consistency</span><span style="font-weight:700;color:#5b9cf6;">${loggedDays}/7 days</span></div>${bar(conPct,'#5b9cf6')}
-      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>💧 Water goal (4+ glasses)</span><span style="font-weight:700;color:#4fc3f7;">${goodWaterDays}/7 days</span></div>${bar(watPct,'#4fc3f7')}
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>🍽 Calorie accuracy</span><span style="font-weight:700;color:#5cffa1;">${score===null?'–':Math.round(avgAdh)+'%'}</span></div>${bar(avgAdh,'#5cffa1')}
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>📅 Logging consistency</span><span style="font-weight:700;color:#5b9cf6;">${loggedDays}/${doneDays} days</span></div>${bar(conPct,'#5b9cf6')}
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>💧 Water goal (${waterGoal()/4} L)</span><span style="font-weight:700;color:#4fc3f7;">${goodWaterDays}/${doneDays} days</span></div>${bar(watPct,'#4fc3f7')}
     </div>
     <div style="margin-top:10px;display:flex;gap:4px;">
       ${dayScores.map(d=>{
@@ -156,7 +133,7 @@ function renderWeeklyReportCard(){
         const day=new Date(d.ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'});
         return `<div style="flex:1;text-align:center;padding:6px 2px;border-radius:8px;background:var(--border);">
           <div style="font-size:9px;color:var(--muted);">${day}</div>
-          <div style="font-size:10px;font-weight:700;color:${col};">${d.cal?d.cal:'—'}</div>
+          <div style="font-size:10px;font-weight:700;color:${col};">${d.cal?Math.round(d.cal):'—'}</div>
         </div>`;
       }).join('')}
     </div>`;

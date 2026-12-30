@@ -140,7 +140,7 @@ function computeLoggingStreak(){
   });
 }
 function computeWaterStreak(){
-  return computeStreak(ds=>getWater(ds)>=8);
+  return computeStreak(ds=>getWater(ds)>=waterGoal());
 }
 function computeCalorieStreak(){
   const goals=JSON.parse(localStorage.getItem(pk('goals'))||'{}');
@@ -182,7 +182,7 @@ function renderStreaks(){
   }
   const rows=[
     {label:'Meal Logging',streak:logStreak,icon:'🍽️',desc:'consecutive days logged'},
-    {label:'Hydration (2L+)',streak:waterStreak,icon:'💧',desc:'consecutive days hydrated'},
+    {label:`Water goal (${waterGoal()/4} L)`,streak:waterStreak,icon:'💧',desc:'consecutive days hydrated'},
     {label:'Calorie Goal',streak:calStreak,icon:'🎯',desc:'days within calorie goal'},
   ].map(s=>{
     const badge=getBadge(s.streak);

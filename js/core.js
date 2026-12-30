@@ -11,7 +11,7 @@ let activeAddTab='search';
 let histPeriod=7;
 let comboCat='breakfast';
 let newComboItems=[];
-let histChart=null,weightChart=null;
+let weightChart=null;
 
 // ── Storage helpers ───────────────────────────────────────────────────────────
 function getDayData(d){const def='{"breakfast":[],"lunch":[],"dinner":[],"extra":[],"fullday":[]}';const v=JSON.parse(localStorage.getItem(pk('day:'+d))||def);if(!v.fullday)v.fullday=[];return v;}
@@ -29,8 +29,9 @@ function renderFullDayModeUI(){
 function toggleFullDayMode(){setFullDayMode(!getFullDayMode());renderMeals();renderTotals();}
 function saveDayData(d,data){localStorage.setItem(pk('day:'+d),JSON.stringify(data));showSaveDot();}
 function getGoals(){return JSON.parse(localStorage.getItem(pk('goals'))||'{"cal":2000,"p":50,"c":250,"f":70}');}
+const waterGoal=()=>Math.max(1,Math.round((getGoals().water||2)*4)); // in glasses of 250 ml; the one goal used everywhere
 function getWater(d){return parseInt(localStorage.getItem(pk('water:'+(d||currentDate)))||'0',10);}
-function setWater(n,d){localStorage.setItem(pk('water:'+(d||currentDate)),String(Math.max(0,Math.min(20,n))));renderWaterSmall();renderWater();renderWaterGlasses();showSaveDot();}
+function setWater(n,d){localStorage.setItem(pk('water:'+(d||currentDate)),String(Math.max(0,Math.min(20,n))));renderWaterGlasses();showSaveDot();}
 function addWater(glasses){setWater(getWater()+glasses);if(glasses>0)localStorage.setItem(pk('water_last_log'),Date.now().toString());}
 function addWaterCustom(inputId){
   const el=document.getElementById(inputId);
@@ -68,25 +69,12 @@ function switchMainTab(t){
   document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('tab-'+t).classList.add('active');
   document.getElementById('nav-'+t).classList.add('active');
-  if(t==='history')renderHistory();
-  if(t==='body'){renderWeightChart();renderBodyLogs();}
+  if(t==='reports'){reviewDate=currentDate;renderReports();}
+  if(t==='profile'){cancelProfileEdit();renderProfile();}
   if(t==='gym'){renderExerciseList();renderGym();}
   if(t==='today')foldMyDay();
   if(t==='life')renderLife();
-  if(t==='settings')renderThemeRow();
-}
-function switchBodySub(s){
-  const ids=['weight','water','sugar','bp','fat','medrecords'];
-  document.querySelectorAll('#tab-body .sub-tab').forEach((b,i)=>{
-    b.classList.toggle('active',ids[i]===s);
-  });
-  ids.forEach(id=>{const el=document.getElementById('body-'+id);if(el)el.style.display=id===s?'':'none';});
-  if(s==='water')renderWater();
-  if(s==='weight'){renderWeightChart();renderBodyLogs();}
-  if(s==='sugar'){renderSugarTable();document.getElementById('foodSugarToday').textContent=getTodaySugar()+'g';}
-  if(s==='bp')renderBPTable();
-  if(s==='fat')renderFatTable();
-  if(s==='medrecords')renderMedRecords();
+  if(t==='settings'){renderThemeRow();renderLifeList('groom_routine');renderLifeList('products');}
 }
 function openMeals(s){
   switchMealsSub(s);openDrawer('mealsDrawer');
