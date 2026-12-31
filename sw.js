@@ -1,9 +1,9 @@
-const CACHE = 'calorie-tracker-v60';
+const CACHE = 'calorie-tracker-v61';
 const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/reports.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup.js','./js/reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/my-day.js','./js/gym-data.js','./js/gym.js','./js/life.js','./js/grooming.js','./js/profile.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
 const localDate = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: 'reload'})))));
   self.skipWaiting();
 });
 
@@ -104,8 +104,10 @@ self.addEventListener('periodicsync',e=>{
 self.addEventListener('fetch', e => {
   // Offline, the index.html fallback below would look like a product answer
   if (new URL(e.request.url).hostname.endsWith('openfoodfacts.org')) return;
+  // Hosting lets browsers reuse files for minutes; no-cache asks the server first, so a release never mixes old and new files
+  const own = e.request.method === 'GET' && new URL(e.request.url).origin === location.origin;
   e.respondWith(
-    fetch(e.request).then(res => {
+    (own ? fetch(e.request, {cache: 'no-cache'}) : fetch(e.request)).then(res => {
       // Sign-in expired: our own file came back as the login page of another site, so use the saved copy
       if (res.type === 'opaque' && new URL(e.request.url).origin === location.origin) throw new Error('signed out');
       if (res && res.status === 200 && e.request.method === 'GET') {

@@ -1,4 +1,20 @@
 // ── Init ──────────────────────────────────────────────────────────────────────
+// Reload into a new version, but never while something is being typed; then it waits until the app is next opened
+let updateReady=false;
+function applyUpdate(){
+  if(updateReady&&!document.querySelector('.drawer.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))location.reload();
+}
+async function checkForUpdate(){
+  if(updateReady){location.reload();return;}
+  toast('Checking…');
+  try{
+    if(!navigator.onLine)throw new Error('offline');
+    const reg=await navigator.serviceWorker.getRegistration();
+    await reg.update();
+    toast(reg.installing||reg.waiting||updateReady?'New version found. Opening it…':'You have the latest version');
+  }catch(e){toast('Could not check. Connect to the internet and try again');}
+}
+
 function init(){
   // Auto-detect combo category by time
   const h=new Date().getHours();
@@ -29,7 +45,7 @@ function init(){
         });
       });
     });
-    navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{updateReady=true;applyUpdate();});
   }
   // IF timer update interval
   setInterval(()=>{const f=getFasting();if(f.enabled&&f.type==='if16')updateIFTimer();},60000);
@@ -42,6 +58,9 @@ function init(){
   // Run all checks when user opens/returns to app (page becomes visible)
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'){
+      // A phone app brought back from the background does not restart, so look for a new version here too
+      applyUpdate();
+      navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
       // Left open overnight: move on to the new day unless the user was viewing another date
       const t=today();
       if(t!==lastToday){if(currentDate===lastToday)currentDate=t;lastToday=t;renderDay();}
