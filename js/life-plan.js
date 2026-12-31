@@ -24,14 +24,16 @@ function lifeRings(days,habitKeys,goals){
   };
 }
 const RING_FROM={Health:'Nights of 7 hours or more, and gym or light days',Work:'Office days of 9 net hours or less',Family:'Days with family time ticked',Growth:'Steps done in goals marked Growth',Look:'Daily habits ticked',Money:'Steps done in goals marked Money'};
+// Growth and Money show only when a goal uses them
+const lifeAreas=()=>Object.keys(AREAS).filter(a=>!['Growth','Money'].includes(a)||getList('life_goals').some(g=>g.area===a));
 function renderVision(){
   const habits=getLifeList('groom_routine').filter(x=>x.status==='On'&&groomEvery(x)===1).map(groomKey);
   const rings=lifeRings(finishedDays(7).map(getMyDay),habits,getList('life_goals').filter(g=>g.status!=='Paused'));
-  const left=Math.round((new Date(VISION_END+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
+  const areas=lifeAreas(),left=Math.round((new Date(VISION_END+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
   document.getElementById('visionBody').innerHTML=`
     <div class="vision-days"><b>${Math.max(0,left)}</b><span>${left===1?'day':'days'} to 31 December 2027</span></div>
-    <div class="tiles tiles-3">${Object.entries(AREAS).map(([a,icon])=>{const v=rings[a];return`<div class="tile lit" style="cursor:default"><span class="ring" style="--p:${v??0}"><span aria-hidden="true">${icon}</span></span><span class="tile-name">${a}</span><small>${v===null?'–':v+'%'}</small></div>`;}).join('')}</div>
-    <details class="md-note"><summary>How the rings are filled</summary>${Object.entries(RING_FROM).map(([a,t])=>`<div>${AREAS[a]} <strong>${a}:</strong> ${t}</div>`).join('')}<div>They use your last 7 finished days. A day with nothing logged is not a miss. A dash means nothing recorded yet.</div></details>`;
+    <div class="tiles tiles-${areas.length===4?4:3}">${areas.map(a=>{const v=rings[a],icon=AREAS[a];return`<div class="tile lit" style="cursor:default"><span class="ring" style="--p:${v??0}"><span aria-hidden="true">${icon}</span></span><span class="tile-name">${a}</span><small>${v===null?'–':v+'%'}</small></div>`;}).join('')}</div>
+    <details class="md-note"><summary>How the rings are filled</summary>${areas.map(a=>`<div>${AREAS[a]} <strong>${a}:</strong> ${RING_FROM[a]}</div>`).join('')}<div>They use your last 7 finished days. A day with nothing logged is not a miss. A dash means nothing recorded yet. For a Growth or Money ring, add a goal and choose it under Part of life.</div></details>`;
 }
 
 // ── What to do next: the first rule that fits, most useful first ──────────────
@@ -169,5 +171,6 @@ LIFE_LISTS.my_apps={one:'app',fields:[['name','App','text'],['note','Next thing 
 function renderLife(){
   moveGoalsOn();
   renderNext();renderWork();renderTop3Edit();
-  ['life_goals','my_apps','followups'].forEach(k=>renderLifeList(k)); // the goals list also draws Vision 2027
+  renderMore();renderReviewTiles();
+  ['life_goals','my_apps'].forEach(k=>renderLifeList(k)); // the goals list also draws Vision 2027
 }

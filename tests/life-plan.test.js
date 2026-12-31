@@ -14,7 +14,9 @@ ${src('reports.js').match(/const avgOf=.*/)[0]}
 ${src('my-day.js')}
 const LIFE_LISTS={};
 ${src('life-plan.js')}
-return{lifeRings,nextAdvice,stepTarget,goodWeeks,moveGoalsOn,GOAL_CHECKS};`)(store,()=>'2026-12-31',()=>{});
+${src('life-more.js')}
+${src('period-review.js')}
+return{lifeRings,nextAdvice,stepTarget,goodWeeks,moveGoalsOn,GOAL_CHECKS,nextDue,periodOf,periodToReview,reviewsDue};`)(store,()=>'2026-12-31',()=>{});
 const none=Array(7).fill({}),fill=e=>Array(7).fill(e);
 
 // Nothing recorded is a dash, never a zero
@@ -45,4 +47,16 @@ const after=JSON.parse(store.life_goals);
 assert.deepEqual([after[0].step,after[0].since,after[1].step],[1,'2026-12-28',undefined]); // one step only, and a paused goal stays
 assert.equal(env.goodWeeks({...goal,since:'2026-12-28'}),0); // this week is not finished
 assert.equal(env.GOAL_CHECKS['Reach office by'](fill({}),600),null); // no entries: neither good nor bad
+// Repeating plans
+assert.deepEqual([env.nextDue('2026-12-31','Every month','2026-12-31'),env.nextDue('2027-01-31','Every month','2027-01-31'),env.nextDue('2026-02-12','Every year','2026-12-31'),env.nextDue('2026-12-01','Every week','2026-12-31'),env.nextDue('2028-02-29','Every year','2028-03-01')],
+  ['2027-01-31','2027-02-28','2027-02-12','2027-01-05','2029-02-28']);
+assert.equal(env.nextDue('2027-06-10','Every month','2027-05-01'),'2027-07-10'); // done early: still the next one
+// Review periods
+const q=env.periodOf('quarter','2027-02-10');
+assert.deepEqual([q.key,q.dates[0],q.dates[89],q.dates.length],['review_quarter:2027-Q1','2027-01-01','2027-03-31',90]);
+assert.deepEqual([env.periodOf('month','2026-12-31').key,env.periodOf('month','2028-02-03').dates.length,env.periodOf('quarter','2026-12-31').dates.length],['review_month:2026-12',29,92]);
+put('2026-12-24',{move:'gym'});
+assert.deepEqual([env.reviewsDue('2026-12-30'),env.reviewsDue('2026-12-31'),env.reviewsDue('2027-01-07'),env.reviewsDue('2027-01-08')],[[],['month'],['month'],[]]); // 7 days logged: not enough for a quarter
+store['review_month:2026-12']='{"keep":"x"}';
+assert.deepEqual(env.reviewsDue('2027-01-02'),[]);
 console.log('ok');

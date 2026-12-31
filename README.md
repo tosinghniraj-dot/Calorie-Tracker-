@@ -30,9 +30,11 @@ js/               App logic, one file per area (loaded in this order from index.
   my-day.js         My Day card: sleep, movement, office time, habits
   gym-data.js       Standard exercise chart for each workout day
   gym.js            Workouts, exercise picks, weight progress (Gym tab) and waist log
-  life.js           Life tab: top 3 for tomorrow, follow-ups, and the list editor every list shares
+  life.js           Life tab: top 3 for tomorrow, and the list editor every list shares
   grooming.js       Habits (ticked on Today, chosen in Settings) and grooming products
   life-plan.js      Life tab: Vision 2027 rings, what to do next, work timer, goal steps, my apps
+  life-more.js      Life tab: family plan, professional look, health visits, follow-ups, notes
+  period-review.js  Life tab: monthly and quarterly review
   profile.js        Profile tab: details, health readings, due checks, family profiles
   init.js           App start-up (always loaded last)
 js/vendor/        Third-party code: ZXing barcode reader (Apache 2.0), used where the browser has no built-in one

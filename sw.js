@@ -1,5 +1,5 @@
-const CACHE = 'calorie-tracker-v62';
-const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/reports.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup.js','./js/reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/my-day.js','./js/gym-data.js','./js/gym.js','./js/life.js','./js/grooming.js','./js/life-plan.js','./js/profile.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
+const CACHE = 'calorie-tracker-v63';
+const ASSETS = ['./','./index.html','./manifest.json','./icon.svg','./css/app.css','./js/data.js','./js/core.js','./js/today.js','./js/food-log.js','./js/reports.js','./js/body.js','./js/settings.js','./js/insights.js','./js/records.js','./js/theme.js','./js/backup.js','./js/reminders.js','./js/progress.js','./js/planner-share.js','./js/recipes-streaks.js','./js/copy-and-download.js','./js/barcode.js','./js/goal-alerts.js','./js/my-day.js','./js/gym-data.js','./js/gym.js','./js/life.js','./js/grooming.js','./js/life-plan.js','./js/life-more.js','./js/period-review.js','./js/profile.js','./js/weekly-pdf.js','./js/init.js','./js/vendor/zxing.min.js'];
 const localDate = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 self.addEventListener('install', e => {

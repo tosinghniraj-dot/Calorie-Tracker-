@@ -458,3 +458,9 @@ button.sub-tab,button.period-btn{font-family:inherit;}
 .office-bar .w3{background:var(--accent2);}
 .goal-steps{font-size:13px;}
 .goal-steps summary b{color:var(--accent);}
+.life-sub{white-space:pre-line;}
+.rate{display:flex;align-items:center;gap:5px;padding:8px 0;border-bottom:1px solid var(--border);}
+.rate span{flex:1;min-width:0;font-size:14px;font-weight:600;}
+.rate small{font-weight:400;font-size:12px;opacity:.8;}
+.rate button{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:14px;cursor:pointer;}
+.rate button.on{background:var(--accent);color:#0b0e17;border-color:var(--accent);font-weight:700;}

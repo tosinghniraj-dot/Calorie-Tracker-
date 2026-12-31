@@ -1,23 +1,20 @@
-// ── Life tab: top 3 for tomorrow, follow-ups, and the shared list editor ──────
-// Each list below gets the same add/edit form; life-plan.js adds goals and apps, grooming.js the habit and product lists in Settings.
+// ── Life tab: top 3 for tomorrow, and the list editor every list shares ──────
+// Each list below gets the same add/edit form; life-plan.js adds goals and apps, life-more.js the personal plans and notes, grooming.js the habit and product lists in Settings.
 // fields: [key, label, input type, choices]; the first status is the default and the last means finished
-const LIFE_LISTS={
-  followups:{one:'follow-up',tick:true,fields:[['name','What','text'],['due','Due','date'],['note','Note','text']],statuses:['To do','Done'],
-    line:x=>[x.due&&(x.status==='To do'&&x.due<today()?'overdue since ':'due ')+shortDateY(x.due)]},
-};
+const LIFE_LISTS={};
 const shortDateY=ds=>new Date(ds+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 
 // A list with defaults shows them until the user first changes something
 function getLifeList(k){return localStorage.getItem(pk(k))===null?LIFE_LISTS[k].defaults||[]:getList(k);}
 function renderLifeList(k,edit=-1){
   const cfg=LIFE_LISTS[k],list=getLifeList(k),cur=list[edit]||{};
-  const finished=x=>x.status===cfg.statuses[cfg.statuses.length-1];
+  const finished=x=>cfg.statuses.length>1&&x.status===cfg.statuses[cfg.statuses.length-1];
   const rows=list.map((x,i)=>({x,i})).sort((a,b)=>finished(a.x)-finished(b.x)||(a.x.due||'9').localeCompare(b.x.due||'9'));
   document.getElementById('list-'+k).innerHTML=
     (rows.map(({x,i})=>`<div class="life-row${finished(x)?' finished':''}">${cfg.tick?`<button class="tick${finished(x)?' on':''}" aria-pressed="${finished(x)}" aria-label="Done: ${esc(x.name)}" onclick="cycleLifeStatus('${k}',${i})"></button>`:(cfg.icon?.(x)||x.icon)?`<span class="life-pic">${esc(cfg.icon?.(x)||x.icon)}</span>`:''}<div class="life-main"><div class="life-name">${esc(x.name)}</div><div class="life-sub">${[...cfg.line(x),x.note].filter(Boolean).map(esc).join(' · ')}</div>${cfg.extra?.(x,i)||''}</div>
-      ${cfg.statuses.length===2&&cfg.statuses[0]==='On'?`<label class="toggle"><input type="checkbox" aria-label="${esc(x.name)}"${x.status==='On'?' checked':''} onchange="cycleLifeStatus('${k}',${i})"><span class="tslider"></span></label>`:cfg.tick?'':`<button class="btn-sm" onclick="cycleLifeStatus('${k}',${i})" title="Tap to change">${esc(x.status)}</button>`}<button class="life-icon" aria-label="Edit" onclick="renderLifeList('${k}',${i})">✏️</button><button class="life-icon" aria-label="Delete" onclick="delLifeItem('${k}',${i})">✕</button></div>`).join('')||`<div class="empty">No ${cfg.one}s yet</div>`)+
+      ${cfg.statuses.length===2&&cfg.statuses[0]==='On'?`<label class="toggle"><input type="checkbox" aria-label="${esc(x.name)}"${x.status==='On'?' checked':''} onchange="cycleLifeStatus('${k}',${i})"><span class="tslider"></span></label>`:cfg.tick||cfg.statuses.length<2?'':`<button class="btn-sm" onclick="cycleLifeStatus('${k}',${i})" title="Tap to change">${esc(x.status)}</button>`}<button class="life-icon" aria-label="Edit" onclick="renderLifeList('${k}',${i})">✏️</button><button class="life-icon" aria-label="Delete" onclick="delLifeItem('${k}',${i})">✕</button></div>`).join('')||`<div class="empty">No ${cfg.one}s yet</div>`)+
     `<details class="life-form"${edit>=0?' open':''}><summary>${edit>=0?'Edit':'+ Add'} ${cfg.one}</summary>
-      ${cfg.fields.map(([f,label,type,choices])=>`<label>${label}${type==='select'?`<select data-f="${f}">${choices.map(c=>`<option value="${c}"${c===(cur[f]||'')?' selected':''}>${c||'Not set'}</option>`).join('')}</select>`:type==='textarea'?`<textarea rows="4" data-f="${f}" maxlength="600">${esc(cur[f]||'')}</textarea>`:`<input type="${type}" data-f="${f}" maxlength="200" value="${esc(cur[f]||'')}">`}</label>`).join('')}
+      ${cfg.fields.map(([f,label,type,choices])=>`<label>${label}${type==='select'?`<select data-f="${f}">${choices.map(c=>`<option value="${c}"${c===(cur[f]||'')?' selected':''}>${c||'Not set'}</option>`).join('')}</select>`:type==='textarea'?`<textarea rows="4" data-f="${f}" maxlength="2000">${esc(cur[f]||'')}</textarea>`:`<input type="${type}" data-f="${f}" maxlength="200" value="${esc(cur[f]||'')}">`}</label>`).join('')}
       <button class="btn-p" onclick="saveLifeItem('${k}',${edit})">Save</button></details>`;
   if(cfg.after)cfg.after();
 }
@@ -35,7 +32,10 @@ function cycleLifeStatus(k,i){
   const cfg=LIFE_LISTS[k],s=cfg.statuses,list=getLifeList(k);
   const next=s[(s.indexOf(list[i].status)+1)%s.length];
   if(cfg.max?.[0]===next&&list.filter(x=>x.status===next).length>=cfg.max[1]){toast(`${cfg.max[1]} are already in ${next}. Finish one first`);return;}
-  list[i].status=next;
+  const x=list[i];
+  // A repeating plan moves to its next date instead of staying done
+  if(next==='Done'&&x.repeat&&x.due){x.last=today();x.due=nextDue(x.due,x.repeat,today());toast('Done. Next: '+shortDateY(x.due));}
+  else x.status=next;
   saveList(k,list);renderLifeList(k);renderGoalAlerts();
 }
 function delLifeItem(k,i){
@@ -51,11 +51,15 @@ function getLifeAlerts(){
   const alerts=[];
   const due=getList('followups').filter(x=>x.status==='To do'&&x.due&&x.due<=t).map(x=>x.name);
   if(due.length)alerts.push({id:'followup',icon:'📌',title:due.length===1?'Follow-up due':due.length+' follow-ups due',text:due.map(esc).join(', '),private:true});
+  const plans=planAlerts(t);
+  if(plans.length)alerts.push({id:'plans',icon:'📅',title:'Coming up',text:plans.join(', '),private:true});
   const old=expiringProducts();
   if(old.length)alerts.push({id:'expiry',icon:'🧴',title:'Check product expiry',text:old.map(x=>esc(x.name)+' ('+shortDateY(x.expires)+')').join(', '),private:true});
   const groom=overdueGrooming();
   if(groom.length)alerts.push({id:'groom',icon:'✂️',title:'Grooming due',text:groom.map(x=>esc(x.name)).join(', '),private:true});
   if(weekdayIndex(t)===6&&!localStorage.getItem(pk('review:'+weekDates(t)[0])))alerts.push({id:'review',icon:'🗓️',title:'Weekly review',text:'Your numbers are ready in Reports, under Weekly. Add one win, one problem and one next step.',private:true});
+  const reviews=reviewsDue(t);
+  if(reviews.length)alerts.push({id:'period',icon:'🧭',title:reviews.length>1?'Monthly and quarterly review':reviews[0]==='month'?'Monthly review':'Quarterly review',text:'Open Life, then Look back. Rate each part of life, keep what works and change one thing.',private:true});
   return alerts.filter(a=>localStorage.getItem(pk('alert_off_'+a.id))!==t);
 }
 
