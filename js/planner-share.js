@@ -190,7 +190,7 @@ function renderShareCard(){
     y+=5;
   });
   // Water
-  const wml=getWater(currentDate)*250;
+  const wml=Math.round(getWater(currentDate)*250);
   if(wml>0){
     ctx.fillStyle='#44505e';ctx.fillRect(20,y,W-40,1);y+=10;
     ctx.fillStyle='#5b9cf6';ctx.font='12px system-ui,-apple-system,sans-serif';ctx.fillText('Water: '+wml+'ml',24,y);
@@ -200,7 +200,7 @@ function renderShareCard(){
   const footerY=H-36;
   ctx.fillStyle='#1a1f2a';ctx.fillRect(0,footerY,W,36);
   ctx.fillStyle='#44505e';ctx.font='11px system-ui,-apple-system,sans-serif';ctx.textAlign='center';
-  ctx.fillText('Tracked with Calorie Tracker PWA · v5.2.1',W/2,footerY+22);ctx.textAlign='left';
+  ctx.fillText('Tracked with Calorie Tracker PWA · v5.3',W/2,footerY+22);ctx.textAlign='left';
 }
 function downloadShareCard(){
   const canvas=document.getElementById('shareCanvas');

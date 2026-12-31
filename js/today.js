@@ -27,14 +27,14 @@ function renderWaterGlasses(){
   const w=getWater();
   const el=document.getElementById('wgStripNew');
   if(el){
-    const show=Math.max(waterGoal(),w+1);
+    const show=Math.max(waterGoal(),Math.ceil(w)+1);
     el.innerHTML=Array.from({length:show},(_,i)=>{
-      const full=i<w;
-      return`<div class="wg-s${full?' wg-full':''}" onclick="${full?'addWater(-1)':'addWater(1)'}" title="${full?'Remove a glass':'Add a glass'}"><div class="wg-s-fill" style="height:${full?100:0}%"></div></div>`;
+      const full=i<w,part=Math.min(1,Math.max(0,w-i));
+      return`<div class="wg-s${full?' wg-full':''}" onclick="${full?'addWater(-1)':'addWater(1)'}" title="${full?'Remove a glass':'Add a glass'}"><div class="wg-s-fill" style="height:${part*100}%"></div></div>`;
     }).join('');
   }
   const cnEl=document.getElementById('waterCountNew');
-  if(cnEl)cnEl.textContent=(w*250)+' of '+waterGoal()*250+' ml'+(w>=waterGoal()?' ✓':'');
+  if(cnEl)cnEl.textContent=Math.round(w*250)+' of '+waterGoal()*250+' ml'+(w>=waterGoal()?' ✓':'');
   renderWaterSmall();
 }
 
@@ -104,9 +104,9 @@ function renderTotals(){
 
 function renderWaterSmall(){
   const w=getWater();
-  const ml=w*250;
+  const ml=Math.round(w*250);
   const el=document.getElementById('waterCountSmall');
-  if(el)el.textContent=ml+' ml ('+w+' glass'+(w===1?'':'es')+')';
+  if(el)el.textContent=ml+' ml ('+Math.round(w*10)/10+' glass'+(w===1?'':'es')+')';
   const mb=document.getElementById('waterMinusBtn');
   if(mb)mb.disabled=w===0;
 }

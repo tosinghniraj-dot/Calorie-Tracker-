@@ -331,7 +331,7 @@ button.period-btn{font-family:inherit;}
 .life-icon{background:none;border:none;color:var(--text);font-size:14px;padding:8px 6px;cursor:pointer;}
 .life-form summary{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;padding:12px 0 4px;}
 .life-form label{display:block;color:var(--text);}
-.life-form input,.life-form textarea{display:block;width:100%;margin-top:4px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit;color-scheme:dark;}
+.life-form input,.life-form textarea,.life-form select{display:block;width:100%;margin-top:4px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit;color-scheme:dark;}
 .life-week{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
 #tab-reports .stat-row,#gymHist .stat-row{font-size:13px;gap:10px;}
 /* ── Picture tiles, ticks and week chart ── */
@@ -445,3 +445,16 @@ button.sub-tab,button.period-btn{font-family:inherit;}
 .due-row .life-main span{display:block;}
 .tag{flex:none;font-size:12px;padding:4px 9px;border-radius:9px;background:var(--border);}
 .tag.late{background:var(--accent2);color:#0b0e17;}
+/* ── Life plan ── */
+.vision-days{display:flex;align-items:center;gap:12px;margin:4px 0 12px;font-size:14px;font-weight:600;}
+.vision-days b{font-size:38px;line-height:1;color:var(--accent);font-weight:800;}
+.next-text{font-size:14px;line-height:1.6;}
+.next-text strong{display:block;margin-top:6px;}
+#visionBody details div{margin-top:6px;}
+#visionBody summary,.goal-steps summary{cursor:pointer;padding:8px 0;}
+.tiles-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.office-bar .w1{background:var(--c-bf);}
+.office-bar .w2{background:var(--c-dn);}
+.office-bar .w3{background:var(--accent2);}
+.goal-steps{font-size:13px;}
+.goal-steps summary b{color:var(--accent);}

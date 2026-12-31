@@ -1,9 +1,7 @@
-// ── Life tab: top 3 for tomorrow, goals, follow-ups ───────────────────────────
-// Each list below gets the same add/edit form; grooming.js adds the habit and product lists shown in Settings.
-// fields: [key, label, input type]; the first status is the default and the last means finished
+// ── Life tab: top 3 for tomorrow, follow-ups, and the shared list editor ──────
+// Each list below gets the same add/edit form; life-plan.js adds goals and apps, grooming.js the habit and product lists in Settings.
+// fields: [key, label, input type, choices]; the first status is the default and the last means finished
 const LIFE_LISTS={
-  life_goals:{one:'goal',fields:[['name','Goal','text'],['target','Target','text'],['due','By','date'],['note','Progress note','text']],statuses:['Active','Paused','Done'],
-    line:x=>[x.target,x.due&&'by '+shortDateY(x.due)]},
   followups:{one:'follow-up',tick:true,fields:[['name','What','text'],['due','Due','date'],['note','Note','text']],statuses:['To do','Done'],
     line:x=>[x.due&&(x.status==='To do'&&x.due<today()?'overdue since ':'due ')+shortDateY(x.due)]},
 };
@@ -16,24 +14,28 @@ function renderLifeList(k,edit=-1){
   const finished=x=>x.status===cfg.statuses[cfg.statuses.length-1];
   const rows=list.map((x,i)=>({x,i})).sort((a,b)=>finished(a.x)-finished(b.x)||(a.x.due||'9').localeCompare(b.x.due||'9'));
   document.getElementById('list-'+k).innerHTML=
-    (rows.map(({x,i})=>`<div class="life-row${finished(x)?' finished':''}">${cfg.tick?`<button class="tick${finished(x)?' on':''}" aria-pressed="${finished(x)}" aria-label="Done: ${esc(x.name)}" onclick="cycleLifeStatus('${k}',${i})"></button>`:x.icon?`<span class="life-pic">${esc(x.icon)}</span>`:''}<div class="life-main"><div class="life-name">${esc(x.name)}</div><div class="life-sub">${[...cfg.line(x),x.note].filter(Boolean).map(esc).join(' · ')}</div></div>
+    (rows.map(({x,i})=>`<div class="life-row${finished(x)?' finished':''}">${cfg.tick?`<button class="tick${finished(x)?' on':''}" aria-pressed="${finished(x)}" aria-label="Done: ${esc(x.name)}" onclick="cycleLifeStatus('${k}',${i})"></button>`:(cfg.icon?.(x)||x.icon)?`<span class="life-pic">${esc(cfg.icon?.(x)||x.icon)}</span>`:''}<div class="life-main"><div class="life-name">${esc(x.name)}</div><div class="life-sub">${[...cfg.line(x),x.note].filter(Boolean).map(esc).join(' · ')}</div>${cfg.extra?.(x,i)||''}</div>
       ${cfg.statuses.length===2&&cfg.statuses[0]==='On'?`<label class="toggle"><input type="checkbox" aria-label="${esc(x.name)}"${x.status==='On'?' checked':''} onchange="cycleLifeStatus('${k}',${i})"><span class="tslider"></span></label>`:cfg.tick?'':`<button class="btn-sm" onclick="cycleLifeStatus('${k}',${i})" title="Tap to change">${esc(x.status)}</button>`}<button class="life-icon" aria-label="Edit" onclick="renderLifeList('${k}',${i})">✏️</button><button class="life-icon" aria-label="Delete" onclick="delLifeItem('${k}',${i})">✕</button></div>`).join('')||`<div class="empty">No ${cfg.one}s yet</div>`)+
     `<details class="life-form"${edit>=0?' open':''}><summary>${edit>=0?'Edit':'+ Add'} ${cfg.one}</summary>
-      ${cfg.fields.map(([f,label,type])=>`<label>${label}<input type="${type}" data-f="${f}" maxlength="200" value="${esc(cur[f]||'')}"></label>`).join('')}
+      ${cfg.fields.map(([f,label,type,choices])=>`<label>${label}${type==='select'?`<select data-f="${f}">${choices.map(c=>`<option value="${c}"${c===(cur[f]||'')?' selected':''}>${c||'Not set'}</option>`).join('')}</select>`:type==='textarea'?`<textarea rows="4" data-f="${f}" maxlength="600">${esc(cur[f]||'')}</textarea>`:`<input type="${type}" data-f="${f}" maxlength="200" value="${esc(cur[f]||'')}">`}</label>`).join('')}
       <button class="btn-p" onclick="saveLifeItem('${k}',${edit})">Save</button></details>`;
   if(cfg.after)cfg.after();
 }
 function saveLifeItem(k,edit){
   const cfg=LIFE_LISTS[k],list=getLifeList(k),item={...(list[edit]||{id:'x'+Date.now(),status:cfg.statuses[0]})};
   document.querySelectorAll(`#list-${k} [data-f]`).forEach(el=>{item[el.dataset.f]=el.value.trim();});
-  if(!item.name){toast('Enter a name');return;}
+  const wrong=item.name?cfg.invalid?.(item):'Enter a name';
+  if(wrong){toast(wrong);return;}
+  cfg.prepare?.(item,list[edit]);
   const msg=cfg.check&&edit<0?cfg.check(item,list):'';
   if(edit>=0)list[edit]=item;else list.push(item);
   saveList(k,list);renderLifeList(k);renderGoalAlerts();toast(msg||'Saved');
 }
 function cycleLifeStatus(k,i){
-  const s=LIFE_LISTS[k].statuses,list=getLifeList(k);
-  list[i].status=s[(s.indexOf(list[i].status)+1)%s.length];
+  const cfg=LIFE_LISTS[k],s=cfg.statuses,list=getLifeList(k);
+  const next=s[(s.indexOf(list[i].status)+1)%s.length];
+  if(cfg.max?.[0]===next&&list.filter(x=>x.status===next).length>=cfg.max[1]){toast(`${cfg.max[1]} are already in ${next}. Finish one first`);return;}
+  list[i].status=next;
   saveList(k,list);renderLifeList(k);renderGoalAlerts();
 }
 function delLifeItem(k,i){
@@ -81,5 +83,3 @@ function renderTop3(){
   document.getElementById('top3Card').hidden=!rows.length;
   document.getElementById('top3Today').innerHTML=rows.map(x=>`<div class="life-row${x.done?' finished':''}"><button class="tick${x.done?' on':''}" data-top="${x.i}" aria-pressed="${x.done}" aria-label="Done: ${esc(x.t)}" onclick="toggleTop3(${x.i})"></button><div class="life-main"><div class="life-name">${esc(x.t)}</div></div></div>`).join('');
 }
-
-function renderLife(){renderTop3Edit();renderLifeList('life_goals');renderLifeList('followups');}

@@ -12,7 +12,7 @@ function renderSuggestions(){
   const waterGoalGlasses=waterGoal();
   const waterGoalLiters=waterGoalGlasses/4;
   if(isToday){
-    const remaining=waterGoalGlasses-water;
+    const remaining=Math.round((waterGoalGlasses-water)*10)/10;
     const litersHad=water*0.25;
     const litersNeeded=Math.max(0,waterGoalLiters-litersHad);
     if(water===0&&hour>=10){
@@ -31,7 +31,7 @@ function renderSuggestions(){
   }else{
     // Past day water recovery suggestion
     if(water<waterGoalGlasses*0.6){
-      suggestions.push({type:'info',icon:'💧',text:`You had only ${water*0.25}L water on ${currentDate.slice(5)}. Try to drink an extra 0.5L today to compensate.`});
+      suggestions.push({type:'info',icon:'💧',text:`You had only ${(water*0.25).toFixed(2)}L water on ${currentDate.slice(5)}. Try to drink an extra 0.5L today to compensate.`});
     }
   }
 

@@ -30,7 +30,7 @@ function toggleFullDayMode(){setFullDayMode(!getFullDayMode());renderMeals();ren
 function saveDayData(d,data){localStorage.setItem(pk('day:'+d),JSON.stringify(data));showSaveDot();}
 function getGoals(){return JSON.parse(localStorage.getItem(pk('goals'))||'{"cal":2000,"p":50,"c":250,"f":70}');}
 const waterGoal=()=>Math.max(1,Math.round((getGoals().water||2)*4)); // in glasses of 250 ml; the one goal used everywhere
-function getWater(d){return parseInt(localStorage.getItem(pk('water:'+(d||currentDate)))||'0',10);}
+function getWater(d){return parseFloat(localStorage.getItem(pk('water:'+(d||currentDate)))||'0');} // glasses, may be part of one
 function setWater(n,d){localStorage.setItem(pk('water:'+(d||currentDate)),String(Math.max(0,Math.min(20,n))));renderWaterGlasses();showSaveDot();}
 function addWater(glasses){setWater(getWater()+glasses);if(glasses>0)localStorage.setItem(pk('water_last_log'),Date.now().toString());}
 function addWaterCustom(inputId){
