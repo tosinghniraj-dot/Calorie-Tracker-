@@ -2,7 +2,7 @@
 // Reload into a new version, but never while something is being typed; then it waits until the app is next opened
 let updateReady=false;
 function applyUpdate(){
-  if(updateReady&&!document.querySelector('.drawer.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))location.reload();
+  if(updateReady&&!bodyBusy&&!document.querySelector('.drawer.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))location.reload();
 }
 async function checkForUpdate(){
   if(updateReady){location.reload();return;}

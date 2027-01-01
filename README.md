@@ -33,6 +33,7 @@ js/               App logic, one file per area (loaded in this order from index.
   gym-guide.js      Guide, swaps and pain choices (Gym tab)
   gym-sets.js       Goal, weight range and ticks for each set, rest timer (Gym tab)
   gym.js            Workouts, exercise picks, weight progress (Gym tab) and waist log
+  gym-body.js       Monthly body photos (IndexedDB), sizes, body fat estimate and comparison (Gym → Body)
   life.js           Life tab: top 3 for tomorrow, and the list editor every list shares
   grooming.js       Habits (ticked on Today, chosen in Settings) and grooming products
   life-plan.js      Life tab: Vision 2027 rings, what to do next, work timer, goal steps, my apps

@@ -56,6 +56,13 @@ assert.equal(move([],'gym'),undefined); // last set deleted: the tick goes too
 assert.equal(move([],'rest'),'rest');
 const gymMin=load(src('my-day.js')+src('gym.js'),'gymMinutes');
 assert.deepEqual([gymMin({in:'18:30',out:'19:45'}),gymMin({in:'23:30',out:'00:30'}),gymMin({in:'18:30'}),gymMin({in:'06:30',out:'19:45'})],[75,60,null,null]); // the last one mixes up AM and PM
+const body=new Function("const today=()=>'2026-12-31',document={addEventListener(){}};"+src('gym-body.js')+';return{bodyFat,readingNear,validPhoto}')();
+assert.equal(body.bodyFat({gender:'Male',height:178,waist:96,neck:50}),15.7);
+assert.equal(body.bodyFat({gender:'Female',height:165,waist:74,neck:32,hip:98}),28.4);
+assert.deepEqual([body.bodyFat({gender:'Female',height:165,waist:74,neck:32}),body.bodyFat({gender:'Other',height:165,waist:74,neck:32,hip:98}),body.bodyFat({gender:'Male',height:178,waist:36,neck:38})],[null,null,null]);
+const sizes=[{date:'2026-12-01',v:94},{date:'2026-12-29',v:92}];
+assert.deepEqual(['2026-12-05','2026-12-31','2026-12-15'].map(d=>body.readingNear(sizes,d)),[94,92,null]); // none within a week: blank, not a guess
+assert.deepEqual([{type:'front',date:'2026-12-01',data:'data:image/jpeg;base64,AA'},{type:'constructor',date:'2026-12-01',data:'data:image/jpeg;base64,AA'},{type:'front',date:'x',data:'data:image/jpeg;base64,AA'},{type:'front',date:'2026-12-01',data:'https://a.b/c.jpg'},null].map(body.validPhoto),[true,false,false,false,false]);
 const latest=load(src('profile.js').match(/const latestReading=.*/)[0],'latestReading');
 assert.equal(latest([{date:'2026-12-20',v:1},{date:'2026-12-01',v:2}]).v,1); // an old reading typed in later is not the latest
 assert.equal(latest([{date:'2026-12-20',v:1},{date:'2026-12-20',v:2}]).v,2);

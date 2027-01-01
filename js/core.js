@@ -71,7 +71,7 @@ function switchMainTab(t){
   document.getElementById('nav-'+t).classList.add('active');
   if(t==='reports'){reviewDate=currentDate;renderReports();}
   if(t==='profile'){cancelProfileEdit();renderProfile();}
-  if(t==='gym')openGymDate(today());
+  if(t==='gym'){openGymDate(today());switchGymSub('workout');}
   if(t==='today')foldMyDay();
   if(t==='life')renderLife();
   if(t==='settings'){renderThemeRow();renderLifeList('groom_routine');renderLifeList('products');}
