@@ -23,7 +23,7 @@
 <div class="app-header">
   <div>
     <h1>🍽️ Calorie Tracker</h1>
-    <div class="sub">Day-wise meal log · <strong>v5.8</strong></div>
+    <div class="sub">Day-wise meal log · <strong>v5.9</strong></div>
   </div>
   <div class="profile-pill" id="profilePill" onclick="cycleProfile()">
     <div id="pillAvatar" style="width:24px;height:24px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0f1115;overflow:hidden;flex-shrink:0;"></div>
@@ -355,13 +355,14 @@
       <div class="card-title"><span class="step-no">3</span> What did you train?</div>
       <div id="gymDayPicks"></div>
       <details id="gymSecondBox"><summary>➕ Add a second body part</summary><div class="chips" id="gymSecond"></div></details>
+      <div id="gymMuscles"></div>
     </div>
     <div class="card" id="gymSets">
       <div class="card-title"><span class="step-no">4</span> Tap ✓ after each set</div>
       <details><summary id="gymGoalNow"></summary><div class="chips" id="gymGoals"></div></details>
       <div id="gymToday"></div>
       <div id="gymTotal" role="status"></div>
-      <details><summary>📋 Exercise chart: choose 3 to 8, edit or add</summary><div id="gymChart"></div></details>
+      <details><summary id="gymChartTitle"></summary><div id="gymChart"></div></details>
       <div class="md-note">Weight is the total you lift, bar included (a full bar is usually 20 kg). Calories are estimates.</div>
       <div class="md-note">The guide is general fitness information, not medical advice. Ask a trainer to check your position on heavy lifts. Drawings: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, resized and placed side by side.</div>
     </div>
@@ -742,10 +743,11 @@
     <div style="font-size:11px;color:var(--muted);margin-top:8px;">Changing phones? Tap Backup all profiles, send the file to the new phone, then tap Restore Backup there. The file holds health data and is not locked, so keep it private. Body photos have their own backup in Gym → Body.</div>
   </div>
   <div style="text-align:center;padding:20px 0 8px;font-size:12px;color:var(--muted);">
-    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.8</span></div>
+    <div style="font-weight:700;color:var(--text);font-size:12px;">Calorie Tracker <span style="color:var(--accent);">v5.9</span></div>
     <div>Updated: 1 Jan 2027</div>
     <button class="btn-s" style="margin:8px 0;" onclick="checkForUpdate()">🔄 Check for update</button>
     <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.6;">
+      <span style="color:var(--accent2);">v5.9</span> · 1 Jan 2027 — Gym: muscles trained in the last 7 days, what to train next, usual and sometimes exercises<br>
       <span style="color:var(--accent2);">v5.8</span> · 1 Jan 2027 — Gym → Body: monthly photos kept on the phone, body sizes, body fat estimate, and comparison of two dates<br>
       <span style="color:var(--accent2);">v5.7</span> · 1 Jan 2027 — Gym guide: drawings, steps, muscles and injury risks for each exercise, with swaps for a busy machine or pain<br>
       <span style="color:var(--accent2);">v5.6</span> · 1 Jan 2027 — Gym coach: goal, 5 suggested exercises, weight range for 3 sets, one tap a set, rest timer, two body parts in a day<br>
@@ -1234,6 +1236,7 @@
 <script src="./js/gym-sets.js"></script>
 <script src="./js/gym.js"></script>
 <script src="./js/gym-body.js"></script>
+<script src="./js/gym-balance.js"></script>
 <script src="./js/life.js"></script>
 <script src="./js/grooming.js"></script>
 <script src="./js/life-plan.js"></script>

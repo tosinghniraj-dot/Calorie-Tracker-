@@ -56,6 +56,26 @@ assert.equal(move([],'gym'),undefined); // last set deleted: the tick goes too
 assert.equal(move([],'rest'),'rest');
 const gymMin=load(src('my-day.js')+src('gym.js'),'gymMinutes');
 assert.deepEqual([gymMin({in:'18:30',out:'19:45'}),gymMin({in:'23:30',out:'00:30'}),gymMin({in:'18:30'}),gymMin({in:'06:30',out:'19:45'})],[75,60,null,null]); // the last one mixes up AM and PM
+{
+const bal=new Function("const isoDate=d=>d.toISOString().slice(0,10),today=()=>'2026-12-31',document={addEventListener(){}};"+src('gym-guide-data.js')+src('gym-balance.js')+';return{MUSCLES,GYM_GUIDE,muscleDays,nextParts,realUsual}')();
+const did=(date,name,day,sets=3,id=name)=>({date,name,day,sets,id,unit:'reps'}),at=(log,end='2026-12-31')=>Object.fromEntries(bal.muscleDays(log,end).map((d,i)=>[bal.MUSCLES[i].name,d.length]));
+const names=new Set(Object.values(bal.GYM_GUIDE).flatMap(g=>g.main));
+bal.MUSCLES.forEach(m=>m.of.forEach(x=>assert(names.has(x),x))); // a muscle renamed in the guide must not drop out silently
+let wk=at([did('2026-12-25','Barbell bench press','chest'),did('2026-12-24','Barbell bench press','chest')]);
+assert.deepEqual([wk.Chest,wk.Triceps,wk.Back],[1,0,0]); // 24 Dec is outside 7 days; 3 helping sets are not enough
+wk=at([did('2026-12-30','Barbell bench press','chest'),did('2026-12-30','Chest press machine','chest')]);
+assert.deepEqual([wk.Chest,wk.Triceps],[1,1]);
+assert.equal(at([did('2026-12-30','Rear delt fly','shoulders'),did('2026-12-30','Face pull','shoulders')]).Back,0);
+assert.equal(at([did('2026-12-30','My own row','back')]).Back,1);
+const nx=log=>bal.nextParts(bal.muscleDays(log,'2026-12-31'),'2026-12-31');
+assert(!nx([did('2026-12-30','Barbell bench press','chest')]).includes('chest')); // recovers first
+assert.equal(nx([did('2026-12-26','Barbell bench press','chest')]).length,2);
+const month=['2026-12-01','2026-12-09','2026-12-17','2026-12-25'].flatMap((d,i)=>['a','b','c','d',i<2?'e':'f',...(i?[]:['g'])].map(x=>did(d,x,'chest')));
+const ch='abcdefgh'.split('').map(id=>({id}));
+assert.deepEqual(bal.realUsual(month,'chest',ch,'2026-12-31'),['a','b','c','d','e','f']);
+assert.equal(bal.realUsual(month,'chest',ch,'2026-12-27'),null); // not a month yet
+assert.equal(bal.realUsual(month,'back',ch,'2026-12-31'),null);
+}
 const body=new Function("const today=()=>'2026-12-31',document={addEventListener(){}};"+src('gym-body.js')+';return{bodyFat,readingNear,validPhoto}')();
 assert.equal(body.bodyFat({gender:'Male',height:178,waist:96,neck:50}),15.7);
 assert.equal(body.bodyFat({gender:'Female',height:165,waist:74,neck:32,hip:98}),28.4);
