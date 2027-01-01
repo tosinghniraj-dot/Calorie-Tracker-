@@ -22,7 +22,10 @@ const none=Array(7).fill({}),fill=e=>Array(7).fill(e);
 // Nothing recorded is a dash, never a zero
 assert.deepEqual(Object.values(env.lifeRings(none,['faceAm'],[])),[null,null,null,null,null,null]);
 const r=env.lifeRings([{bed:'23:00',wake:'06:00',move:'gym',family:true,faceAm:true},{bed:'01:00',wake:'06:00',move:'rest',officeIn:'10:00',officeOut:'19:00'},{},{},{},{},{}],['faceAm'],[{area:'Growth',steps:'a\nb',step:1}]);
-assert.deepEqual(r,{Health:50,Work:100,Family:50,Growth:50,Look:50,Money:null});
+assert.deepEqual(r,{Health:60,Work:100,Family:50,Growth:50,Look:50,Money:null});
+
+// Two rest days in a full week of a 5 day target are not a miss
+assert.equal(env.lifeRings([...Array(5).fill({move:'gym'}),{move:'rest'},{move:'rest'}],[],[],5).Health,100);
 
 const say=days=>env.nextAdvice(days,'23:00').act;
 assert.match(say(none),/Fill in My Day/);

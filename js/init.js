@@ -63,7 +63,7 @@ function init(){
       navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
       // Left open overnight: move on to the new day unless the user was viewing another date
       const t=today();
-      if(t!==lastToday){if(currentDate===lastToday)currentDate=t;lastToday=t;renderDay();}
+      if(t!==lastToday){if(currentDate===lastToday)currentDate=t;if(gymDate===lastToday)openGymDate(t);lastToday=t;renderDay();}
       renderGoalAlerts();
       checkReminders();
       checkWaterReminder();

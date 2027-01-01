@@ -2,7 +2,7 @@
 process.env.TZ='Asia/Kolkata';
 const fs=require('fs'),assert=require('assert');
 const src=f=>fs.readFileSync(__dirname+'/../js/'+f,'utf8');
-const load=(code,name)=>new Function(code+';return '+name)();
+const load=(code,name)=>new Function("const today=()=>'2026-12-31';"+code+';return '+name)();
 const isoDate=load(src('core.js').match(/const isoDate=.*/)[0],'isoDate');
 const sleepMinutes=load(src('my-day.js'),'sleepMinutes');
 
@@ -31,6 +31,8 @@ const move=load(src('gym.js'),'movementFor');
 assert.deepEqual([move(['Gym']),move(['Walking']),move(['Walking'],'rest'),move(['Running'],'light')],['gym','light','rest','gym']);
 assert.equal(move([],'gym'),undefined); // last set deleted: the tick goes too
 assert.equal(move([],'rest'),'rest');
+const gymMin=load(src('my-day.js')+src('gym.js'),'gymMinutes');
+assert.deepEqual([gymMin({in:'18:30',out:'19:45'}),gymMin({in:'23:30',out:'00:30'}),gymMin({in:'18:30'}),gymMin({in:'06:30',out:'19:45'})],[75,60,null,null]); // the last one mixes up AM and PM
 const latest=load(src('profile.js').match(/const latestReading=.*/)[0],'latestReading');
 assert.equal(latest([{date:'2026-12-20',v:1},{date:'2026-12-01',v:2}]).v,1); // an old reading typed in later is not the latest
 assert.equal(latest([{date:'2026-12-20',v:1},{date:'2026-12-20',v:2}]).v,2);

@@ -8,14 +8,17 @@ function finishedDays(n){
 
 // ── Life balance ──────────────────────────────────────────────────────────────
 // Each ring is 0 to 100, or null when nothing was recorded. A day with no entry is left out, and a tough day only counts for sleep, work and family.
-function lifeRings(days,habitKeys,goals){
+function lifeRings(days,habitKeys,goals,gymTarget=5){
   const share=(list,ok)=>list.length?list.filter(ok).length/list.length*100:null;
   const mean=a=>{const v=a.filter(x=>x!==null);return v.length?Math.round(avgOf(v)):null;};
   const logged=days.filter(e=>Object.keys(e).length),easy=logged.filter(e=>!e.tough);
   const steps=area=>mean(goals.filter(g=>g.area===area&&goalSteps(g).length).map(g=>stepsDone(g)/goalSteps(g).length*100));
+  // Active days against the weekly workout target, so planned rest days cost nothing
+  const moved=easy.filter(e=>e.move),active=moved.filter(e=>e.move!=='rest').length;
+  const movement=moved.length?Math.min(100,active/(gymTarget*moved.length/7)*100):null;
   const sleeps=days.map(sleepMinutes).filter(m=>m!==null),office=days.map(officeTime).filter(Boolean);
   return{
-    Health:mean([share(sleeps,m=>m>=420),share(easy.filter(e=>e.move),e=>e.move!=='rest')]),
+    Health:mean([share(sleeps,m=>m>=420),movement]),
     Work:mean([share(office,o=>o.net<=540)]),
     Family:mean([share(logged,e=>e.family)]),
     Growth:steps('Growth'),
@@ -23,12 +26,12 @@ function lifeRings(days,habitKeys,goals){
     Money:steps('Money'),
   };
 }
-const RING_FROM={Health:'Nights of 7 hours or more, and gym or light days',Work:'Office days of 9 net hours or less',Family:'Days with family time ticked',Growth:'Steps done in goals marked Growth',Look:'Daily habits ticked',Money:'Steps done in goals marked Money'};
+const RING_FROM={Health:'Nights of 7 hours or more, and active days against your weekly gym target. Rest days are fine',Work:'Office days of 9 net hours or less',Family:'Days with family time ticked',Growth:'Steps done in goals marked Growth',Look:'Daily habits ticked',Money:'Steps done in goals marked Money'};
 // Growth and Money show only when a goal uses them
 const lifeAreas=()=>Object.keys(AREAS).filter(a=>!['Growth','Money'].includes(a)||getList('life_goals').some(g=>g.area===a));
 function renderVision(){
   const habits=getLifeList('groom_routine').filter(x=>x.status==='On'&&groomEvery(x)===1).map(groomKey);
-  const rings=lifeRings(finishedDays(7).map(getMyDay),habits,getList('life_goals').filter(g=>g.status!=='Paused'));
+  const rings=lifeRings(finishedDays(7).map(getMyDay),habits,getList('life_goals').filter(g=>g.status!=='Paused'),+localStorage.getItem(pk('gym_target'))||5);
   const areas=lifeAreas(),left=Math.round((new Date(VISION_END+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
   document.getElementById('visionBody').innerHTML=`
     <div class="vision-days"><b>${Math.max(0,left)}</b><span>${left===1?'day':'days'} to 31 December 2027</span></div>

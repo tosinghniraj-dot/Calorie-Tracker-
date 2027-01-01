@@ -72,20 +72,19 @@ function logExercise(){
   if(!dur){toast('Enter duration');return;}
   const burn=Math.round((EXERCISE_BURNS[type]||5)*dur);
   const log=getExerciseLog();
-  log.push({date:today(),type,duration:dur,burn});
+  log.push({date:gymDate,type,duration:dur,burn});
   saveExerciseLog(log);
   document.getElementById('exerciseDuration').value='';
   document.getElementById('exerciseBurnPreview').textContent='';
-  syncMovement();renderExerciseList();toast(type+' logged — '+burn+' kcal burned');
+  syncMovement();renderExerciseList();renderGym();toast(type+' logged — '+burn+' kcal burned');
 }
 
+// Walks, runs and other exercise on the date open in the Gym tab; the gym workout has its own summary there
 function renderExerciseList(){
-  const el=document.getElementById('exerciseHistList');
-  const log=getExerciseLog().slice().reverse().slice(0,20);
-  if(!log.length){el.innerHTML='<div class="empty">No exercise logged yet</div>';return;}
-  el.innerHTML=log.map((e,i)=>`<div class="stat-row"><div><div style="font-size:13px;font-weight:600;">${e.type} · ${e.duration} min</div><div style="font-size:11px;color:var(--muted);">${e.date}</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--accent);font-weight:700;">-${e.burn} kcal</span><button onclick="delExercise(${getExerciseLog().length-1-i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;">✕</button></div></div>`).join('');
+  document.getElementById('exerciseHistTitle').textContent='Walk, run or other, '+fmt(gymDate);
+  document.getElementById('exerciseHistList').innerHTML=getExerciseLog().map((e,i)=>({...e,i})).filter(e=>e.date===gymDate&&!e.gym).map(e=>`<div class="stat-row"><span class="sr-label">${esc(e.type)} · ${e.duration} min</span><span class="sr-val">-${e.burn} kcal <button class="del" aria-label="Delete ${esc(e.type)}" onclick="delExercise(${e.i})">✕</button></span></div>`).join('');
 }
-function delExercise(i){const l=getExerciseLog();l.splice(i,1);saveExerciseLog(l);syncMovement();renderExerciseList();}
+function delExercise(i){const l=getExerciseLog();l.splice(i,1);saveExerciseLog(l);syncMovement();renderExerciseList();renderGym();}
 
 // ── Sugar ─────────────────────────────────────────────────────────────────────
 function logSugar(){

@@ -39,7 +39,7 @@ function renderGymReport(){
   document.getElementById('repGym').innerHTML=dayBars('Minutes',dates,dates.map(d=>sum(log.filter(e=>e.date===d),'duration')||null))
     +statTiles([['📅',new Set(log.map(e=>e.date)).size,'active days'],['⏱️',Math.round(sum(log,'duration')),'minutes'],['🔥',Math.round(sum(log,'burn')),'kcal burned']]);
   const lifts={};
-  getList('gym_log').filter(e=>e.kg).forEach(e=>{(lifts[e.id]=lifts[e.id]||[]).push(e);});
+  getList('gym_log').filter(e=>e.kg).sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{(lifts[e.id]=lifts[e.id]||[]).push(e);});
   const rows=Object.values(lifts).map(l=>({name:l[l.length-1].name,first:l[0],last:l[l.length-1]})).filter(x=>x.first.date!==x.last.date).sort((a,b)=>b.last.date.localeCompare(a.last.date));
   document.getElementById('repLifts').innerHTML=rows.map(x=>{const up=Math.round((x.last.kg-x.first.kg)*10)/10;
     return`<div class="stat-row"><span class="sr-label">${esc(x.name)}<br><small>since ${shortDate(x.first.date)}</small></span><span class="sr-val">${x.first.kg} → ${x.last.kg} kg ${up>0?'📈 +'+up:up<0?up:''}</span></div>`;}).join('')
