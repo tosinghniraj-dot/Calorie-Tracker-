@@ -315,11 +315,10 @@ button.period-btn{font-family:inherit;}
 .gym-week{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .gym-week select{width:auto;margin-left:auto;padding:6px 32px 6px 10px;}
 .gym-ex{padding:12px 0;border-bottom:1px solid var(--border);}
-.gym-ex .tick{align-self:flex-end;margin-bottom:3px;}
 .gym-done{font-size:14px;margin-top:8px;display:flex;align-items:center;gap:10px;}
 .gym-pick{display:flex;align-items:center;gap:10px;flex:1;min-width:0;margin:0;font-size:14px;color:var(--text);}
 .gym-pick input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;}
-#gymSets summary,#gymHist summary,#tab-reports .card>details>summary{font-size:13px;font-weight:600;cursor:pointer;padding:12px 0 6px;}
+#gymSets summary,#gymWork summary,#gymHist summary,#tab-reports .card>details>summary{font-size:13px;font-weight:600;cursor:pointer;padding:12px 0 6px;}
 .gym-nums{display:flex;flex-wrap:wrap;gap:8px;}
 .gym-nums label{flex:1 1 56px;min-width:0;color:var(--text);margin-top:8px;}
 .gym-nums input{margin-top:4px;}
@@ -474,3 +473,27 @@ button.sub-tab,button.period-btn{font-family:inherit;}
 .gym-dates .on{background:var(--accent);border-color:var(--accent);color:#0b0e17;}
 #gymRest{width:100%;margin-bottom:10px;}
 #gymRest.active{background:var(--accent);color:#0b0e17;border-color:var(--accent);}
+/* ── Gym sets ── */
+#gymWork .chip{min-height:38px;font-size:13px;font-family:inherit;}
+#gymWork .chip.active{background:var(--accent);border-color:var(--accent);color:#0b0e17;font-weight:700;}
+#gymWork .gym-ex{padding:0;}
+#gymWork .gym-ex[open]{padding-bottom:14px;}
+#gymWork .gym-ex>summary{display:flex;align-items:center;gap:10px;padding:13px 0;list-style:none;}
+.gym-ex>summary::-webkit-details-marker{display:none;}
+.gym-ex>summary::after{content:"›";font-size:20px;opacity:.6;}
+.gym-ex[open]>summary::after{transform:rotate(90deg);}
+.gym-ex>summary b{color:var(--accent);font-size:15px;}
+.gym-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13px;}
+.gym-top span{flex:1 1 90px;}
+.gym-top button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:22px;cursor:pointer;}
+.gym-top input{width:76px;text-align:center;margin:0;}
+.gym-set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 46px;gap:8px;align-items:center;margin-top:10px;font-size:13px;}
+.gym-set.no-kg{grid-template-columns:44px minmax(0,1fr) 46px;}
+.gym-head{margin-top:12px;margin-bottom:-6px;text-align:center;}
+.gym-ex>summary .life-main>span{display:block;font-weight:400;}
+.gym-ex>summary .life-main>.life-name{font-weight:600;}
+.gym-set input{margin:0;min-width:0;padding-left:4px;padding-right:4px;text-align:center;}
+.gym-set input:disabled{opacity:.75;}
+.gym-set .tick{width:46px;height:46px;}
+.gym-rest{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--input-bg);font-size:14px;}
+.gym-rest strong{flex:1;font-size:20px;font-variant-numeric:tabular-nums;}

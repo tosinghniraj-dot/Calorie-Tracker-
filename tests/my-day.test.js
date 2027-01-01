@@ -22,11 +22,26 @@ assert.equal(office({officeIn:'09:30',officeOut:'06:30'}),null); // AM and PM mi
 const weekDates=load('const isoDate='+isoDate+';'+src('gym.js')+';'+src('reports.js'),'weekDates');
 assert.deepEqual([weekDates('2026-12-27')[0],weekDates('2026-12-27')[6]],['2026-12-21','2026-12-27']); // Sunday ends its week
 assert.equal(weekDates('2027-01-01')[0],'2026-12-28');
-const next=load(src('gym.js'),'nextTarget'),bench={sets:3,lo:6,hi:10,unit:'reps'};
-assert.deepEqual(next(bench,{sets:3,reps:8,kg:20},2.5),{sets:3,reps:9,kg:20});
-assert.deepEqual(next(bench,{sets:3,reps:10,kg:20},2.5),{sets:3,reps:6,kg:22.5}); // top of the range: add weight
-assert.deepEqual(next(bench,{sets:3,reps:10,kg:20},2.5,true),{sets:3,reps:10,kg:20}); // tired: hold
-assert.equal(next(bench,{sets:3,reps:10,kg:null},2.5).kg,null); // bodyweight only gains reps
+const gym=new Function("const today=()=>'2026-12-31',pk=k=>k,store={},localStorage={getItem:k=>store[k]||null},getList=k=>store[k]||[];"+src('gym-data.js')+src('gym-sets.js')+src('gym.js')+';return{store,planSets,GYM_GOALS,suggestPicks,standardChart,getChart,fmtSet}')();
+const chart=gym.standardChart(),item=n=>chart.find(e=>e.name===n),G=gym.GYM_GOALS,bench=item('Barbell bench press');
+const plan=(n,last,g='fit',hold)=>gym.planSets(item(n),last,G[g],2.5,hold).map(r=>[r.kg,r.reps].join('x')).join(' ');
+const did=(kgs,reps,n=3)=>({sets:n,reps,kg:Math.max(...kgs),rows:kgs.map((kg,i)=>({kg,reps,...(i<n&&{ok:1})}))});
+assert.equal(plan('Lat pulldown',did([20,30,40],10)),'20x12 30x12 40x12'); // reps missed: same weight again
+assert.equal(plan('Lat pulldown',did([20,30,40],12)),'20x12 30x12 42.5x12'); // every set done: one step more
+assert.equal(plan('Lat pulldown',did([20,30,40],12),'fit',true),'20x12 30x12 40x12'); // tired: hold
+assert.equal(plan('Lat pulldown',{...did([20,30,40],12,1),kg:20}),'20x12 30x12 40x12'); // only the light set done: the weight doesn't drop
+assert.equal(plan('Lat pulldown',{sets:3,reps:8,kg:25}),'12.5x12 17.5x12 25x12'); // an entry from before v5.6
+assert.equal(plan('Barbell bench press',did([20,20,22.5],10)),'20x12 20x12 22.5x12'); // never below the bar
+assert.equal(plan('Lat pulldown',did([20,30,40],8),'strong'),'20x8 30x8 42.5x8');
+assert.equal(plan('Deadlift'),'x6 x6 x6'); // the exercise's own range wins over 12
+assert.equal(plan('Push-ups',{sets:3,reps:12,kg:null}),'x13 x13 x13');
+assert.equal(plan('Plank',{sets:3,reps:30,kg:null}),'x35 x35 x35');
+assert.equal(plan('Treadmill walk',{sets:1,reps:10,kg:null}),'x12');
+for(const d of['chest','back','shoulders','arms','legs','core','cardio'])for(const l of[1,2,3])assert.equal(new Set(gym.suggestPicks(chart.filter(e=>e.day===d),l)).size,5);
+assert.deepEqual(gym.suggestPicks(chart.filter(e=>e.day==='chest'),1).slice(0,3).map(id=>chart.find(e=>e.id===id).name),['Chest press machine','Push-ups','Dumbbell bench press']);
+gym.store.gym_chart=[{...bench,hi:10},{...bench,id:'x123',hi:10}];
+assert.deepEqual(gym.getChart().map(e=>e.hi),[12,10]); // an old stored chart gets 12 reps; the user's own exercise keeps its range
+assert.equal(gym.fmtSet({unit:'reps',...did([20,30,40],12)}),'3×12 @ 20 → 30 → 40 kg');
 const move=load(src('gym.js'),'movementFor');
 assert.deepEqual([move(['Gym']),move(['Walking']),move(['Walking'],'rest'),move(['Running'],'light')],['gym','light','rest','gym']);
 assert.equal(move([],'gym'),undefined); // last set deleted: the tick goes too
