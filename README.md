@@ -29,6 +29,8 @@ js/               App logic, one file per area (loaded in this order from index.
   weekly-pdf.js     Weekly report PDF for a doctor or dietitian
   my-day.js         My Day card: sleep, movement, office time, habits
   gym-data.js       Standard exercise chart for each workout day
+  gym-guide-data.js How to do each standard exercise, and which drawings exist
+  gym-guide.js      Guide, swaps and pain choices (Gym tab)
   gym-sets.js       Goal, weight range and ticks for each set, rest timer (Gym tab)
   gym.js            Workouts, exercise picks, weight progress (Gym tab) and waist log
   life.js           Life tab: top 3 for tomorrow, and the list editor every list shares

@@ -22,7 +22,7 @@ assert.equal(office({officeIn:'09:30',officeOut:'06:30'}),null); // AM and PM mi
 const weekDates=load('const isoDate='+isoDate+';'+src('gym.js')+';'+src('reports.js'),'weekDates');
 assert.deepEqual([weekDates('2026-12-27')[0],weekDates('2026-12-27')[6]],['2026-12-21','2026-12-27']); // Sunday ends its week
 assert.equal(weekDates('2027-01-01')[0],'2026-12-28');
-const gym=new Function("const today=()=>'2026-12-31',pk=k=>k,store={},localStorage={getItem:k=>store[k]||null},getList=k=>store[k]||[];"+src('gym-data.js')+src('gym-sets.js')+src('gym.js')+';return{store,planSets,GYM_GOALS,suggestPicks,standardChart,getChart,fmtSet}')();
+const gym=new Function("const today=()=>'2026-12-31',pk=k=>k,store={},localStorage={getItem:k=>store[k]||null},getList=k=>store[k]||[];"+src('gym-data.js')+src('gym-guide-data.js')+src('gym-guide.js')+src('gym-sets.js')+src('gym.js')+';return{swapOptions,GYM_GUIDE,GYM_PICS,picFile,store,planSets,GYM_GOALS,suggestPicks,standardChart,getChart,fmtSet}')();
 const chart=gym.standardChart(),item=n=>chart.find(e=>e.name===n),G=gym.GYM_GOALS,bench=item('Barbell bench press');
 const plan=(n,last,g='fit',hold)=>gym.planSets(item(n),last,G[g],2.5,hold).map(r=>[r.kg,r.reps].join('x')).join(' ');
 const did=(kgs,reps,n=3)=>({sets:n,reps,kg:Math.max(...kgs),rows:kgs.map((kg,i)=>({kg,reps,...(i<n&&{ok:1})}))});
@@ -39,6 +39,14 @@ assert.equal(plan('Plank',{sets:3,reps:30,kg:null}),'x35 x35 x35');
 assert.equal(plan('Treadmill walk',{sets:1,reps:10,kg:null}),'x12');
 for(const d of['chest','back','shoulders','arms','legs','core','cardio'])for(const l of[1,2,3])assert.equal(new Set(gym.suggestPicks(chart.filter(e=>e.day===d),l)).size,5);
 assert.deepEqual(gym.suggestPicks(chart.filter(e=>e.day==='chest'),1).slice(0,3).map(id=>chart.find(e=>e.id===id).name),['Chest press machine','Push-ups','Dumbbell bench press']);
+for(const e of chart)assert(gym.GYM_GUIDE[e.name],e.name+' has no guide');
+for(const n of gym.GYM_PICS)assert(chart.some(e=>e.name===n)&&fs.existsSync(__dirname+'/../'+gym.picFile(n)),n);
+const swaps=(n,joint,used=[])=>gym.swapOptions(item(n),chart.filter(e=>e.day===item(n).day),used,joint).map(e=>e.name);
+assert(swaps('Chest press machine','').length===3&&swaps('Chest press machine','').every(n=>gym.GYM_GUIDE[n].gear!=='m'));
+assert(!swaps('Chest press machine','',[item('Push-ups').id]).includes('Push-ups')); // already in today's list
+for(const e of chart)for(const j of'sewnbhk')assert(swaps(e.name,j).every(n=>!gym.GYM_GUIDE[n].joints.includes(j))); // pain: never load that joint
+assert(swaps('Barbell squat','k').includes('Hip thrust'));
+assert.deepEqual(swaps('Barbell bench press','s'),[]); // every chest exercise loads the shoulder
 gym.store.gym_chart=[{...bench,hi:10},{...bench,id:'x123',hi:10}];
 assert.deepEqual(gym.getChart().map(e=>e.hi),[12,10]); // an old stored chart gets 12 reps; the user's own exercise keeps its range
 assert.equal(gym.fmtSet({unit:'reps',...did([20,30,40],12)}),'3×12 @ 20 → 30 → 40 kg');

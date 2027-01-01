@@ -497,3 +497,20 @@ button.sub-tab,button.period-btn{font-family:inherit;}
 .gym-set .tick{width:46px;height:46px;}
 .gym-rest{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--input-bg);font-size:14px;}
 .gym-rest strong{flex:1;font-size:20px;font-variant-numeric:tabular-nums;}
+/* ── Gym guide ── */
+.gym-thumb{flex:none;width:56px;height:42px;border-radius:9px;overflow:hidden;background:#fff;display:block;}
+.gym-thumb img{display:block;width:200%;max-width:none;height:100%;}
+.gym-thumb.none{display:grid;place-items:center;background:var(--input-bg);font-size:22px;}
+.gym-pick .gym-thumb{width:44px;height:33px;}
+.gym-move{width:100%;max-width:300px;aspect-ratio:4/3;margin:0 auto 8px;border-radius:14px;overflow:hidden;background:#fff;}
+.gym-move img{display:block;width:200%;max-width:none;height:100%;animation:gymMove 2.6s steps(1) infinite;}
+@keyframes gymMove{0%{transform:none;}50%{transform:translateX(-50%);}}
+@media(prefers-reduced-motion:reduce){.gym-move{aspect-ratio:8/3;max-width:none;}.gym-move img{width:100%;animation:none;}}
+.gym-how{margin-top:12px;font-size:14px;line-height:1.5;}
+.gym-how ol,.gym-how ul{margin:0;padding-left:22px;}
+.gym-how li{margin-bottom:4px;}
+.gym-how .good li::marker{content:"✓  ";color:var(--accent);}
+.gym-how .bad li::marker{content:"✕  ";color:var(--danger);}
+.gym-bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:8px;font-size:13px;margin:4px 0;}
+.gym-bar i{height:8px;border-radius:8px;background:var(--accent);}
+#gymWork .md-note a{color:inherit;}

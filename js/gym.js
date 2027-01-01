@@ -165,7 +165,7 @@ function renderGym(editId){
   // Two body parts: 3 of the first and 2 of the second are enough; the rest stay one tap away
   const saved=id=>log.some(e=>e.id===id&&e.date===t),now=[],more=[];
   [[gymDay,gymDay2?3:GYM_MAX],[gymDay2,2]].filter(([d])=>d).forEach(([d,max])=>{
-    const ids=getPicks(d),list=chartFor(d).filter(e=>ids.includes(e.id)||saved(e.id));let free=max-list.filter(e=>saved(e.id)).length;
+    const ids=dayIds(d),list=chartFor(d).filter(e=>ids.includes(e.id)||saved(e.id));let free=max-list.filter(e=>saved(e.id)).length;
     list.forEach(ex=>(saved(ex.id)||free-->0?now:more).push(ex));
   });
   const ready=now.filter(ex=>{const e=gymEntry(ex.id);return e&&setsOf(e).length>=(e.rows||setsOf(e)).length;}).length;
@@ -177,13 +177,13 @@ function renderGym(editId){
   const opt=(f,o)=>`<select data-c="${f}">${o.map(([v,l])=>`<option value="${v}"${cur[f]===v?' selected':''}>${l}</option>`).join('')}</select>`;
   const level=Object.fromEntries(standardChart().map(e=>[e.id,['','Beginner','Basic','Advanced'][e.level]]));
   document.getElementById('gymChart').innerHTML=(gymDay2?`<div class="chips">${[gymDay,gymDay2].map(d=>`<button class="chip${d===chartDay?' active':''}" aria-pressed="${d===chartDay}" onclick="chartDay='${d}';renderGym()">${GYM_CHART[d].label}</button>`).join('')}</div>`:'')+
-    `<div class="md-label">✨ Suggest 5 ${GYM_CHART[chartDay].label.toLowerCase()} exercises for me</div><div class="chips">${['Beginner','Basic','Advanced'].map((l,i)=>`<button class="chip" onclick="useSuggested(${i+1})">${l}</button>`).join('')}</div>`+chart.map(ex=>`<div class="life-row"><label class="gym-pick"><input type="checkbox"${picks.includes(ex.id)?' checked':''} onchange="togglePick('${ex.id}')"><span>${esc(ex.name)}<small>${ex.sets}×${ex.lo}–${ex.hi}${ex.unit==='reps'?'':' '+ex.unit}${level[ex.id]?' · '+level[ex.id]:''}</small></span></label><button class="life-icon" aria-label="Edit ${esc(ex.name)}" onclick="renderGym('${ex.id}')">✏️</button><button class="life-icon" aria-label="Remove ${esc(ex.name)}" onclick="delChartItem('${ex.id}')">✕</button></div>`).join('')+
+    `<div class="md-label">✨ Suggest 5 ${GYM_CHART[chartDay].label.toLowerCase()} exercises for me</div><div class="chips">${['Beginner','Basic','Advanced'].map((l,i)=>`<button class="chip" onclick="useSuggested(${i+1})">${l}</button>`).join('')}</div>`+chart.map(ex=>`<div class="life-row"><label class="gym-pick">${gymThumb(ex)}<input type="checkbox"${picks.includes(ex.id)?' checked':''} onchange="togglePick('${ex.id}')"><span>${esc(ex.name)}<small>${ex.sets}×${ex.lo}–${ex.hi}${ex.unit==='reps'?'':' '+ex.unit}${level[ex.id]?' · '+level[ex.id]:''}</small></span></label><button class="life-icon" aria-label="Edit ${esc(ex.name)}" onclick="renderGym('${ex.id}')">✏️</button><button class="life-icon" aria-label="Remove ${esc(ex.name)}" onclick="delChartItem('${ex.id}')">✕</button></div>`).join('')+
     `<details class="life-form" id="gymForm"${editId?' open':''}><summary>${editId?'Edit exercise':'+ Add your own exercise'}</summary>
       <label>Name<input type="text" data-c="name" maxlength="60" value="${esc(cur.name||'')}"></label>
       <div class="gym-nums"><label>Sets<input type="number" data-c="sets" value="${cur.sets}"></label><label>From<input type="number" data-c="lo" value="${cur.lo}"></label><label>To<input type="number" data-c="hi" value="${cur.hi}"></label></div>
       <div class="gym-nums"><label>Counted in${opt('unit',[['reps','Reps'],['sec','Seconds'],['min','Minutes']])}</label><label>Effort${opt('kind',[['c','Heavy, many muscles'],['i','Light, one muscle']])}</label></div>
       <button class="btn-p" onclick="saveChartItem('${editId||''}')">Save</button></details>`;
-  renderGymHist();
+  renderGymHist();saveGymPics();
 }
 function renderGymTime(){
   const x=getGymTime(gymDate),m=gymMinutes(x);
